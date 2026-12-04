@@ -14,7 +14,7 @@ Daten in PDF-Dokumenten (Bankunterlagen, Kontoauszüge, Rechnungen).
 </tr>
 </table>
 
-![Konsolenmitschnitt: der Aufruf „redact-rs kontoauszug.pdf“ meldet 2 Seiten, 15 Textzeilen, 7 Treffer, 7 Schwärzungen, 134 entfernte Zeichen, 7 Deck-Rechtecke und „Metadaten entfernt: /Info-Dictionary“. Der zweite Aufruf, „redact-rs kontoauszug_geschwaerzt.pdf --check-leaks“ mit der IBAN als Suchbegriff, antwortet „nicht gefunden“ und setzt hinzu, das heiße NICHT, dass in der Datei nichts mehr stehe — geprüft sei genau diese Liste. Zuletzt gibt „echo $?“ den Rückgabewert 0 aus.](docs/konsole.gif)
+![Konsolenmitschnitt: der Aufruf „redact-rs kontoauszug.pdf“ meldet 2 Seiten, 15 Textzeilen, 7 Treffer, 7 Schwärzungen, 134 entfernte Zeichen, 7 Deck-Rechtecke und „Metadaten entfernt: /Info-Dictionary“, darunter „Nie gesucht: Namen, Anschriften, Freitext und Text in Bildern“ mit dem Rat, jede Seite der Ausgabe vor dem Weitergeben selbst anzusehen. Der zweite Aufruf, „redact-rs kontoauszug_geschwaerzt.pdf --check-leaks“ mit der IBAN als Suchbegriff, antwortet „nicht gefunden“ und setzt hinzu, das heiße NICHT, dass in der Datei nichts mehr stehe — geprüft sei genau diese Liste. Zuletzt gibt „echo $?“ den Rückgabewert 0 aus.](docs/konsole.gif)
 
 **Der schwarze Balken ist nicht der Punkt.** Ein Rechteck über den Text legen
 kann jedes Textverarbeitungsprogramm — und darunter steht die IBAN weiter.
@@ -82,6 +82,9 @@ braucht und welche Binaries ein Bau erzeugt:
 
 ## Schnellstart
 
+Wer lieber mit der Maus arbeitet: [Erste Schritte mit der
+Oberfläche](docs/erste-schritte.md). Auf der Kommandozeile:
+
 ```bash
 # Beispiel-Kontoauszug erzeugen
 redact-rs --write-demo kontoauszug.pdf
@@ -117,6 +120,7 @@ Wie man das feststellt, steht unter
 
 | Seite | Inhalt |
 |---|---|
+| [Erste Schritte mit der Oberfläche](docs/erste-schritte.md) | in fünf Schritten zur geschwärzten Datei, ohne Kommandozeile; Farben und Fachwörter erklärt |
 | [Installation](docs/installation.md) | Archive, Prüfsummen, selbst bauen |
 | [Kommandozeile](docs/kommandozeile.md) | Optionen, Rückgabewerte, verschlüsselte PDFs, Stapelbetrieb, Einstellungsdatei, eingebaute und eigene Muster, Buchungsliste, manuelle Regionen |
 | [Bilder](docs/bilder.md) | wie Rasterbilder geschwärzt werden und was das kostet |

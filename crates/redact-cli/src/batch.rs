@@ -375,6 +375,10 @@ fn report(cli: &Cli, entries: &[Entry]) -> Result<()> {
             crate::EXIT_INCOMPLETE
         )?;
     }
+    // „vollständig geprüft“ heißt oben: ganz gelesen. Was in keiner Datei
+    // gesucht wurde, steht darum gleich darunter.
+    writeln!(out)?;
+    crate::write_never_searched(&mut out)?;
     Ok(())
 }
 

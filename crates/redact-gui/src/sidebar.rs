@@ -73,16 +73,24 @@ pub fn show(
     ui.add_space(SECTION_GAP);
 
     crate::app::section_title(ui, "Treffer");
-    ui.label(
-        RichText::new(summary.headline())
-            .strong()
-            .size(15.0)
-            .color(ui.visuals().strong_text_color()),
-    );
+    // Ohne Dokument keine Zahlen: „0 Treffer · 0 werden geschwärzt“ stand
+    // dort, bevor überhaupt etwas offen war — derselbe Satz wie bei einem
+    // geprüften Dokument ohne Fund.
+    if state.is_loaded() {
+        ui.label(
+            RichText::new(summary.headline())
+                .strong()
+                .size(15.0)
+                .color(ui.visuals().strong_text_color()),
+        );
+    } else {
+        ui.label(RichText::new(NO_DOCUMENT_NOTE).color(crate::theme::muted(ui)));
+    }
     let toggle = detection(ui, state);
     // Legende und Polsterung erklären, was auf einer Seite zu sehen ist —
     // ohne Dokument gibt es nichts zu erklären.
     if state.is_loaded() {
+        never_searched_note(ui);
         legend(ui);
         padding_note(ui, state.config.padding);
     }
@@ -106,7 +114,9 @@ pub fn show(
             });
     }
 
-    hits(ui, state, summary);
+    if state.is_loaded() {
+        hits(ui, state, summary);
+    }
 
     // Sobald das Ersatzfeld den Fokus nicht (mehr) hat — oder gar nicht
     // gezeichnet wurde —, ist die Tippsitzung vorbei: der nächste Anschlag
@@ -117,6 +127,36 @@ pub fn show(
     }
 
     toggle
+}
+
+/// Was unter „Treffer“ steht, solange kein Dokument offen ist.
+pub const NO_DOCUMENT_NOTE: &str = "Treffer erscheinen, sobald ein PDF geöffnet ist.";
+
+/// Der Satz unter der Kopfzeile, was **nie** gesucht wird.
+pub fn never_searched_text() -> String {
+    format!(
+        "Nie gesucht: {}. {}",
+        redact_pipeline::NEVER_SEARCHED,
+        redact_pipeline::NEVER_SEARCHED_ADVICE
+    )
+}
+
+/// Steht dauerhaft unter der Kopfzeile, solange ein Dokument offen ist.
+///
+/// „7 Treffer · 7 werden geschwärzt“ liest sich wie ein Urteil über das
+/// Dokument — und auf dem Beispielkontoauszug bleibt danach der Name des
+/// Kontoinhabers stehen. Eine Sprechblase genügt dafür nicht: die sieht nur,
+/// wer schon zweifelt ([`redact_pipeline::NEVER_SEARCHED`]).
+fn never_searched_note(ui: &mut egui::Ui) {
+    ui.label(
+        // Klein, aber in Textfarbe und nicht gedämpft: gedämpft stünde der
+        // wichtigste Vorbehalt der Spalte am leisesten da. Warnfarbe wäre
+        // das andere Extrem — ein Satz, der bei jedem Dokument rot steht,
+        // wird nach dem dritten Mal überlesen.
+        RichText::new(never_searched_text())
+            .small()
+            .color(ui.visuals().text_color()),
+    );
 }
 
 /// Sprechblase am Schalter für die automatische Erkennung.
@@ -1053,6 +1093,33 @@ mod tests {
             "{painted}"
         );
         assert!(painted.contains("bic"), "{painted}");
+    }
+
+    /// **Was nie gesucht wird, steht neben dem Ergebnis** — nicht nur in der
+    /// Doku. Und ohne Dokument steht dort keine Zahl, die wie ein Ergebnis
+    /// aussieht.
+    #[test]
+    fn the_sidebar_says_what_is_never_searched_and_shows_no_count_without_document() {
+        let mut state = AppState::new();
+        let painted = draw(&mut state);
+        assert!(painted.contains(NO_DOCUMENT_NOTE), "{painted}");
+        assert!(
+            !painted.contains("0 Treffer"),
+            "ohne Dokument steht eine Zahl da, die wie ein Ergebnis aussieht:\n{painted}"
+        );
+        assert!(
+            !painted.contains("Analysieren"),
+            "ohne Dokument verweist ein Platzhalter auf einen ausgegrauten Knopf:\n{painted}"
+        );
+
+        state
+            .load_bytes(&redact_pdf::testing::demo_statement(), None)
+            .unwrap();
+        state.analyze().unwrap();
+        let painted = draw(&mut state);
+        assert!(painted.contains(&never_searched_text()), "{painted}");
+        assert!(painted.contains("Namen"), "{painted}");
+        assert!(painted.contains("Treffer ·"), "{painted}");
     }
 
     /// Die Kästchen zeigen den **tatsächlichen** Zustand, nicht die Vorgabe.
