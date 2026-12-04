@@ -55,6 +55,14 @@ Psychologie, Pädagogik, Gesamtkritik). Die offenen Befunde stehen in der
   ein ausgegrauter Knopf, und dieselbe Zeile wie bei einem geprüften Dokument
   ohne Fund. Jetzt: „Treffer erscheinen, sobald ein PDF geöffnet ist.“
 
+### Abhängigkeiten
+
+* **`chrono` durch `jiff` ersetzt** (Zeitstempel im Audit-Log). `chrono` gilt
+  seit RUSTSEC-2026-0543 als nicht mehr gepflegt, und `cargo deny` brach den
+  Bau ab. Das Format des Zeitstempels bleibt RFC 3339 auf Sekunden mit
+  Versatz (UTC als `Z`). Dazu `url` 2.5.9 (RUSTSEC-2026-0592, nur über den
+  Dateidialog im Baum) und ein nicht zurückgezogenes `pin-project-lite`.
+
 ### Doku
 
 * Neue Seite [Erste Schritte mit der Oberfläche](docs/erste-schritte.md):
