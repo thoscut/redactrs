@@ -15,6 +15,8 @@ $ redact-rs kontoauszug.pdf
 | Deck-Rechtecke:     7
 | Metadaten entfernt: /Info-Dictionary
 | Ausgabe:            kontoauszug_geschwaerzt.pdf
+| Nie gesucht:        Namen, Anschriften, Freitext und Text in Bildern.
+|                     Jede Seite der Ausgabe vor dem Weitergeben selbst ansehen.
 ~ 60
 |
 $ redact-rs kontoauszug_geschwaerzt.pdf --check-leaks "DE89 3704 0044 0532 0130 00"

@@ -811,13 +811,37 @@ pub fn sha256_bytes(bytes: &[u8]) -> String {
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// Ortszeit nach RFC 3339, auf Sekunden, UTC als `Z` — dasselbe Format wie
+/// bisher mit chrono (`to_rfc3339_opts(Secs, true)`).
 fn timestamp() -> String {
-    chrono::Local::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    let now = jiff::Zoned::now();
+    if now.offset() == jiff::tz::Offset::UTC {
+        now.strftime("%Y-%m-%dT%H:%M:%SZ").to_string()
+    } else {
+        now.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string()
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Der Zeitstempel bleibt RFC 3339 auf Sekunden mit Versatz (oder `Z`),
+    /// wie zu chrono-Zeiten — wer Audit-Logs maschinell liest, merkt den
+    /// Wechsel auf jiff nicht.
+    #[test]
+    fn timestamp_is_rfc3339_to_the_second() {
+        let ts = timestamp();
+        let (datetime, offset) = ts.split_at(19);
+        assert_eq!(datetime.len(), 19, "{ts}");
+        assert_eq!(&datetime[4..5], "-", "{ts}");
+        assert_eq!(&datetime[10..11], "T", "{ts}");
+        assert!(
+            offset == "Z" || (offset.len() == 6 && &offset[3..4] == ":"),
+            "{ts}"
+        );
+        assert!(ts.parse::<jiff::Timestamp>().is_ok(), "{ts}");
+    }
     use redact_core::{Action, Redaction, Region, Source};
 
     fn iban_redaction() -> Redaction {

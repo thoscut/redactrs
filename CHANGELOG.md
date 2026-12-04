@@ -32,6 +32,49 @@ in [`docs/pruefverlauf-0.7.0.md`](docs/pruefverlauf-0.7.0.md).
 
 ---
 
+## Unveröffentlicht
+
+Aus dem Fünf-Perspektiven-Review (Technik und Sicherheit, Gestaltung,
+Psychologie, Pädagogik, Gesamtkritik). Die offenen Befunde stehen in der
+[`ROADMAP.md`](ROADMAP.md).
+
+### Geändert
+
+* **Jede Zusammenfassung sagt, was nie gesucht wird.** Die Kommandozeile
+  schließt die Zusammenfassung eines Laufs (und eines Stapels) mit
+  `Nie gesucht: Namen, Anschriften, Freitext und Text in Bildern.` und dem Rat,
+  jede Seite der Ausgabe vor dem Weitergeben selbst anzusehen; die Oberfläche
+  zeigt denselben Satz dauerhaft unter der Kopfzeile der Trefferliste. Bisher
+  stand das nur in der Doku — die Zusammenfassung aus lauter Zahlen und
+  Rückgabewert 0 las sich wie ein Urteil über das ganze Dokument, und auf dem
+  Beispielauszug blieb „Max Mustermann“ stehen. Der Satz geht auf stdout und
+  entfällt mit `--quiet` und `--json`; der Rückgabewert bleibt unverändert.
+  Wer die Ausgabe mit einem Skript zerlegt, findet zwei Zeilen mehr.
+* **Ohne Dokument steht unter „Treffer“ keine Zahl mehr.** Vorher stand dort
+  „0 Treffer · 0 werden geschwärzt“ samt dem Rat, „Analysieren“ zu drücken —
+  ein ausgegrauter Knopf, und dieselbe Zeile wie bei einem geprüften Dokument
+  ohne Fund. Jetzt: „Treffer erscheinen, sobald ein PDF geöffnet ist.“
+
+### Abhängigkeiten
+
+* **`chrono` durch `jiff` ersetzt** (Zeitstempel im Audit-Log). `chrono` gilt
+  seit RUSTSEC-2026-0543 als nicht mehr gepflegt, und `cargo deny` brach den
+  Bau ab. Das Format des Zeitstempels bleibt RFC 3339 auf Sekunden mit
+  Versatz (UTC als `Z`). Dazu `url` 2.5.9 (RUSTSEC-2026-0592, nur über den
+  Dateidialog im Baum) und ein nicht zurückgezogenes `pin-project-lite`.
+
+### Doku
+
+* Neue Seite [Erste Schritte mit der Oberfläche](docs/erste-schritte.md):
+  in fünf Schritten zur geschwärzten Datei, ohne Kommandozeile und ohne
+  Quelltextverweise, mit den Farben der Trefferliste und einer Wörterliste
+  („Treffer“, „Schwärzung“, „Polsterung“, „NICHT GEPRÜFT“ …). Verlinkt aus
+  dem Schnellstart der README und als erste Seite im Doku-Buch.
+* `docs/konsole.gif` und `docs/konsole.txt` neu erzeugt
+  (`scripts/make-preview.sh`), weil die Zusammenfassung zwei Zeilen mehr hat.
+
+---
+
 ## 0.9.0 — 2026-11-03
 
 Bereich: `git log v0.8.0..v0.9.0`.

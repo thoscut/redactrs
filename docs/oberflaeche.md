@@ -196,6 +196,13 @@ Je Eintrag lässt sich
   eigenem Ersatztext, je Treffer einzeln. Neue Treffer bekommen die Art aus
   `--action`/`--replace-with`.
 
+Unter der Kopfzeile steht, solange ein Dokument offen ist, **was nie gesucht
+wird**: „Nie gesucht: Namen, Anschriften, Freitext und Text in Bildern.
+Jede Seite der Ausgabe vor dem Weitergeben selbst ansehen.“ Derselbe Satz schließt die Zusammenfassung der Kommandozeile. Er
+steht dort, weil eine Kopfzeile wie „7 Treffer · 7 werden geschwärzt“ sich
+sonst wie ein Urteil über das ganze Dokument liest. Ohne Dokument steht unter
+„Treffer“ keine Zahl, sondern nur, dass Treffer nach dem Öffnen erscheinen.
+
 Über der Liste steht der Schalter für die **automatische Erkennung**: das
 Häkchen „Automatisch suchen“ (dasselbe wie `--no-patterns`) und darunter,
 aufklappbar, „Muster einzeln“ mit einem Kästchen je Muster dieses Laufs. Ist

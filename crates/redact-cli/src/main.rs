@@ -372,10 +372,29 @@ fn report(outcome: &Outcome) -> Result<()> {
             if let Some(path) = &outcome.audit_log {
                 writeln!(out, "Audit-Log:          {}", safe_text(path))?;
             }
+            // Die Zahlen darüber lesen sich wie ein Urteil über das Dokument.
+            // Was nie gesucht wird, steht deshalb hier, wo das Ergebnis
+            // gelesen wird ([`redact_pipeline::NEVER_SEARCHED`]).
+            write_never_searched(&mut out)?;
         }
     }
     report_warnings(outcome, false);
     Ok(())
+}
+
+/// Die zwei Zeilen „Nie gesucht“ am Ende einer Zusammenfassung — für die
+/// Einzeldatei und den Stapel dieselben.
+pub(crate) fn write_never_searched(out: &mut impl Write) -> std::io::Result<()> {
+    writeln!(
+        out,
+        "Nie gesucht:        {}.",
+        redact_pipeline::NEVER_SEARCHED
+    )?;
+    writeln!(
+        out,
+        "                    {}",
+        redact_pipeline::NEVER_SEARCHED_ADVICE
+    )
 }
 
 /// Die Warnungen eines Laufs nach stderr.

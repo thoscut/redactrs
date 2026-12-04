@@ -62,7 +62,9 @@ csv = "1.3"
 aho-corasick = "1.1.4"
 clap = { version = "4.5", features = ["derive"] }
 sha2 = "0.10"
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+# Zeitstempel im Audit-Log (Ortszeit mit Versatz). Ersetzt chrono, das seit
+# RUSTSEC-2026-0543 als nicht mehr gepflegt gilt.
+jiff = "0.2"
 
 [profile.release]
 opt-level = 3

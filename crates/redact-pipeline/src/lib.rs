@@ -356,6 +356,32 @@ pub fn detection_notice(config: &Config) -> Option<String> {
     ))
 }
 
+/// Was **kein** Lauf sucht, ganz gleich mit welchen Schaltern.
+///
+/// ## Warum das bei jedem Lauf dasteht und nicht nur in der Doku
+///
+/// Eine Zusammenfassung aus lauter Zahlen („7 Treffer, 7 Schwärzungen“,
+/// Rückgabewert 0) liest sich wie ein Urteil über das Dokument — und genau
+/// darauf verlässt sich, wer es eilig hat (Automatisierungsvertrauen). Auf dem
+/// Beispielkontoauszug bleibt danach aber „Max Mustermann“ stehen: für Namen
+/// gibt es kein Muster (`docs/grenzen.md`, Abschnitt „Erkennung“). Der Satz steht
+/// darum **dort, wo das Ergebnis gelesen wird** — am Ende der Zusammenfassung
+/// der Kommandozeile und dauerhaft unter der Kopfzeile der Trefferliste —,
+/// nicht nur in einer Seite, die man vor dem ersten Einsatz lesen sollte.
+///
+/// Er ist keine Warnung und hebt den Rückgabewert nicht an: er gilt für jedes
+/// Dokument gleich, und ein Vorbehalt, der immer anspringt, gehört nicht in
+/// die Liste, die nur die Besonderheiten *dieses* Laufs nennt.
+///
+/// Kurz genug, dass die Zeile der Kommandozeile samt Einzug in 86 Zeichen
+/// passt (die Breite des Konsolenmitschnitts in `docs/konsole.gif`).
+pub const NEVER_SEARCHED: &str = "Namen, Anschriften, Freitext und Text in Bildern";
+
+/// Der Rat, der zu [`NEVER_SEARCHED`] gehört — ohne ihn ist der Satz nur
+/// eine Feststellung.
+pub const NEVER_SEARCHED_ADVICE: &str =
+    "Jede Seite der Ausgabe vor dem Weitergeben selbst ansehen.";
+
 /// Die Muster dieses Laufs mit ihrem tatsächlichen Zustand.
 ///
 /// Genau die Liste, mit der [`collect_regions_for`] sucht: Vorgabe,

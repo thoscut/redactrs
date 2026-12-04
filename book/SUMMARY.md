@@ -4,6 +4,7 @@
 
 # Benutzung
 
+- [Erste Schritte mit der Oberfläche](docs/erste-schritte.md)
 - [Installation](docs/installation.md)
 - [Kommandozeile](docs/kommandozeile.md)
 - [Bilder werden wirklich geschwärzt](docs/bilder.md)

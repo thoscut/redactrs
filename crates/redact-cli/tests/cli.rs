@@ -1631,3 +1631,44 @@ fn a_stream_over_the_budget_is_refused_before_the_search() {
         stdout(&out)
     );
 }
+
+/// **Die Zusammenfassung sagt, was nie gesucht wird** — bei der Einzeldatei
+/// und beim Stapel. Ohne die Zeile liest sich „Schwärzungen: 7“ samt
+/// Rückgabewert 0 wie ein Urteil über das Dokument, und auf dem
+/// Beispielauszug bleibt „Max Mustermann“ stehen. Unter `--quiet` und
+/// `--json` entfällt sie; der Rückgabewert bleibt 0.
+#[test]
+fn the_summary_says_what_is_never_searched() {
+    let dir = workdir("never-searched");
+    let input = demo(&dir);
+    let second = dir.join("zweiter.pdf");
+    std::fs::copy(&input, &second).unwrap();
+    let line = format!("Nie gesucht:        {}.", redact_pipeline::NEVER_SEARCHED);
+
+    let single = run(&[input.to_str().unwrap(), "-f"]);
+    assert_eq!(single.status.code(), Some(0));
+    let text = stdout(&single);
+    assert!(text.contains(&line), "{text}");
+    assert!(
+        text.contains(redact_pipeline::NEVER_SEARCHED_ADVICE),
+        "{text}"
+    );
+    assert!(text.contains("Namen"), "{text}");
+    // Und das, wovor sie warnt, ist echt: der Name steht in der Ausgabe.
+    let output = dir.join("kontoauszug_geschwaerzt.pdf");
+    assert!(visible_text(&output).contains("Max Mustermann"));
+
+    let batch = run(&[input.to_str().unwrap(), second.to_str().unwrap(), "-f"]);
+    assert_eq!(batch.status.code(), Some(0));
+    assert!(stdout(&batch).contains(&line), "{}", stdout(&batch));
+
+    for quiet in ["--quiet", "--json"] {
+        let out = run(&[input.to_str().unwrap(), "-f", quiet]);
+        assert_eq!(out.status.code(), Some(0), "{quiet}");
+        assert!(
+            !stdout(&out).contains("Nie gesucht"),
+            "{quiet}: {}",
+            stdout(&out)
+        );
+    }
+}
