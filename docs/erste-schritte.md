@@ -67,6 +67,12 @@ Empfängern, Verwendungszwecke.
 verschieben es, Strg+Pfeil ändert die Größe. Ein falsches Rechteck löscht die
 Entf-Taste; Strg+Z nimmt jeden Schritt zurück.
 
+**Steht Ihr Name auf mehreren Seiten?** Ziehen Sie das Rechteck einmal über
+den Namen. Rechts unter „Auswahl“ erscheint dann der Knopf
+„„Ihr Name“ überall schwärzen“. Er markiert den Namen auf allen anderen Seiten
+mit. Sehen Sie trotzdem jede Seite an: ein Name, der am Zeilenende
+umgebrochen ist, wird so nicht gefunden.
+
 ### 4. Exportieren
 
 „Exportieren“ (Strg+S) schreibt eine **neue** Datei, standardmäßig mit dem
@@ -83,7 +89,8 @@ PDF-Betrachter — und sehen Sie jede Seite an. Dann:
 
 * **Die richtige Datei verschicken.** Die Verwechslung von Original und
   Ergebnis ist der häufigste Fehler überhaupt. Die richtige trägt
-  `_geschwaerzt` im Namen.
+  `_geschwaerzt` im Namen. Der Knopf „Im Ordner zeigen“ unten rechts öffnet
+  den Ordner mit genau dieser Datei.
 * **Das Protokoll nicht mitschicken.** Neben der Ausgabe entsteht eine Datei
   mit `_audit` im Namen. Sie hält fest, was geschwärzt wurde, und kann dazu
   Klartext enthalten. Sie gehört zu Ihren Unterlagen, nicht zum Empfänger.

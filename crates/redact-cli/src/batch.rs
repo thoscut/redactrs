@@ -286,7 +286,7 @@ pub fn run(cli: &Cli, settings: &Settings, inputs: &[PathBuf]) -> Result<ExitCod
         // Datei, um die es geht.
         if entry.incomplete {
             eprintln!(
-                "NICHT VOLLSTÄNDIG GEPRÜFT {}: {}",
+                "NICHT VOLLSTÄNDIG GELESEN {}: {}",
                 safe_path(input),
                 safe_text(
                     &entry
@@ -343,7 +343,7 @@ fn report(cli: &Cli, entries: &[Entry]) -> Result<()> {
             target.map(safe_text).unwrap_or_else(|| "—".to_string()),
             outcome.redactions,
             if entry.incomplete {
-                "  ← nicht vollständig geprüft"
+                "  ← nicht vollständig gelesen"
             } else {
                 ""
             }
@@ -360,8 +360,8 @@ fn report(cli: &Cli, entries: &[Entry]) -> Result<()> {
     let incomplete = entries.iter().filter(|e| e.incomplete).count();
     writeln!(
         out,
-        "\n{} Datei(en): {} vollständig geprüft, {incomplete} verarbeitet (aber nicht \
-         vollständig geprüft), {failed} fehlgeschlagen.",
+        "\n{} Datei(en): {} vollständig gelesen, {incomplete} verarbeitet (aber nicht \
+         vollständig gelesen), {failed} fehlgeschlagen.",
         entries.len(),
         entries.len() - failed - incomplete
     )?;
@@ -375,8 +375,11 @@ fn report(cli: &Cli, entries: &[Entry]) -> Result<()> {
             crate::EXIT_INCOMPLETE
         )?;
     }
-    // „vollständig geprüft“ heißt oben: ganz gelesen. Was in keiner Datei
-    // gesucht wurde, steht darum gleich darunter.
+    // „vollständig gelesen“ heißt oben: jede Stelle der Datei war lesbar —
+    // nicht „sicher“. Hier stand bis 0.9.0 „vollständig geprüft“, und das
+    // wurde als Urteil über das Ergebnis verstanden (Fünf-Perspektiven-Review,
+    // Dezember 2026). Was in keiner Datei gesucht wurde, steht darum gleich
+    // darunter.
     writeln!(out)?;
     crate::write_never_searched(&mut out)?;
     Ok(())

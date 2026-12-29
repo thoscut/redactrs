@@ -640,7 +640,7 @@ Rückgabewerte:
      Datei passt nicht (z.B. eine Review-Datei zu einem anderen Dokument).
   {EXIT_INCOMPLETE}  Der Lauf ist gelungen, das Ergebnis ist es nicht — sieh hin.
      Drei Fälle:
-     • Verarbeitet, aber nicht vollständig geprüft. Die Ausgabe ist
+     • Verarbeitet, aber nicht vollständig gelesen. Die Ausgabe ist
        geschrieben und was gefunden wurde, ist geschwärzt — für einen Teil des
        Dokuments konnte die Analyse aber nicht einstehen: ein Font ohne
        /ToUnicode, ein zu tief verschachteltes Form-XObject, ein Kachelmuster

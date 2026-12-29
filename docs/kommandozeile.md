@@ -196,7 +196,7 @@ Nachgemessen an zwei Kopien des Demo-Kontoauszugs (`--write-demo`). **stdout**:
 januar/auszug.pdf → januar/auszug_geschwaerzt.pdf (7 Schwärzung(en))
 februar/auszug.pdf → februar/auszug_geschwaerzt.pdf (7 Schwärzung(en))
 
-2 Datei(en): 2 vollständig geprüft, 0 verarbeitet (aber nicht vollständig geprüft), 0 fehlgeschlagen.
+2 Datei(en): 2 vollständig gelesen, 0 verarbeitet (aber nicht vollständig gelesen), 0 fehlgeschlagen.
 ```
 
 Dazu **auf stderr**, und zwar jeweils **bevor** die Datei geöffnet wird — sonst
@@ -220,9 +220,9 @@ Verzeichnis). **stdout**:
 
 ```text
 ./a.pdf → ./a_geschwaerzt.pdf (7 Schwärzung(en))
-./b.pdf → ./b_geschwaerzt.pdf (0 Schwärzung(en))  ← nicht vollständig geprüft
+./b.pdf → ./b_geschwaerzt.pdf (0 Schwärzung(en))  ← nicht vollständig gelesen
 
-3 Datei(en): 1 vollständig geprüft, 1 verarbeitet (aber nicht vollständig geprüft), 1 fehlgeschlagen.
+3 Datei(en): 1 vollständig gelesen, 1 verarbeitet (aber nicht vollständig gelesen), 1 fehlgeschlagen.
 
 Bei 1 Datei(en) blieb ein Teil des Dokuments ungelesen — was dort steht, kann nicht geschwärzt worden sein. Die Stellen stehen oben auf stderr; bitte diese Ergebnisse von Hand prüfen. (Rückgabewert 3.)
 ```
@@ -232,7 +232,7 @@ Bei 1 Datei(en) blieb ein Teil des Dokuments ungelesen — was dort steht, kann 
 ```text
 [1/3] ./a.pdf
 [2/3] ./b.pdf
-NICHT VOLLSTÄNDIG GEPRÜFT ./b.pdf: Das Form-XObject „Fm0“ (Objekt 6 0) steht in
+NICHT VOLLSTÄNDIG GELESEN ./b.pdf: Das Form-XObject „Fm0“ (Objekt 6 0) steht in
 den Ressourcen, wird aber nirgends gezeichnet; sein Text wurde nicht durchsucht
 und kann deshalb nicht geschwärzt worden sein.
 [3/3] ./c.pdf
@@ -240,14 +240,14 @@ FEHLGESCHLAGEN ./c.pdf: PDF-Fehler: ./c.pdf: keine PDF-Datei (Header %PDF- fehlt
 ```
 
 Mit `--quiet` bleiben von beiden Strömen genau die beiden Zeilen übrig, die
-etwas zu bedeuten haben — `NICHT VOLLSTÄNDIG GEPRÜFT` und `FEHLGESCHLAGEN`;
+etwas zu bedeuten haben — `NICHT VOLLSTÄNDIG GELESEN` und `FEHLGESCHLAGEN`;
 stdout bleibt dann leer, und auch die Fortschrittszeilen entfallen
 (nachgemessen).
 
 Der Rückgabewert war hier **`1`**: eine gescheiterte Datei sticht die
-unvollständig geprüfte. Ohne die kaputte Datei ist er `3` (ebenfalls
-nachgemessen: `2 Datei(en): 1 vollständig geprüft, 1 verarbeitet (aber nicht
-vollständig geprüft), 0 fehlgeschlagen.`).
+unvollständig gelesene. Ohne die kaputte Datei ist er `3` (ebenfalls
+nachgemessen: `2 Datei(en): 1 vollständig gelesen, 1 verarbeitet (aber nicht
+vollständig gelesen), 0 fehlgeschlagen.`).
 
 Drei Eigenschaften, auf die es dabei ankommt:
 

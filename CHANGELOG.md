@@ -35,10 +35,37 @@ in [`docs/pruefverlauf-0.7.0.md`](docs/pruefverlauf-0.7.0.md).
 ## Unveröffentlicht
 
 Aus dem Fünf-Perspektiven-Review (Technik und Sicherheit, Gestaltung,
-Psychologie, Pädagogik, Gesamtkritik). Die offenen Befunde stehen in der
-[`ROADMAP.md`](ROADMAP.md).
+Psychologie, Pädagogik, Gesamtkritik) und den drei Expertenrunden danach,
+die die drei vordringlichen Punkte der Roadmap umgesetzt haben. Die offenen
+Befunde stehen in der [`ROADMAP.md`](ROADMAP.md).
+
+### Neu
+
+* **„… überall schwärzen“ in der Oberfläche.** Steht unter dem ausgewählten
+  Rechteck lesbarer Text, legt ein Knopf im Bereich „Auswahl“ an jeder
+  weiteren Stelle des Dokuments, an der derselbe Text steht, ein Rechteck an
+  — gesucht wie ein Eintrag der Buchungsliste (Groß-/Kleinschreibung und
+  Leerraum egal). Gedacht für den Namen, den kein Muster findet und den man
+  auf Seite 4 übersieht. Die neuen Rechtecke gelten als von Hand gezogen,
+  tragen ihren Text (die Nachprüfung sucht ihn also in der Ausgabe) und sind
+  zusammen ein Schritt im Verlauf. Unter drei Zeichen wird nicht gesucht.
+* **„Im Ordner zeigen“ nach dem Export.** Rechts in der Statuszeile; öffnet
+  den Ordner der geschwärzten Datei (macOS und Windows: mit der Datei
+  markiert). Gilt nur für das Dokument, zu dem die Ausgabe gehört.
 
 ### Geändert
+
+* **„vollständig geprüft“ heißt jetzt „vollständig gelesen“.** Gemeint war
+  immer: jede Stelle der Datei konnte gelesen werden — verstanden wurde „die
+  Datei ist sicher“. Betroffen sind die Zusammenfassung des Stapels
+  (`20 Datei(en): 20 vollständig gelesen, 0 verarbeitet (aber nicht
+  vollständig gelesen), 0 fehlgeschlagen.`), die Markierung
+  `← nicht vollständig gelesen`, die stderr-Zeile
+  `NICHT VOLLSTÄNDIG GELESEN <datei>: …` (bisher `NICHT VOLLSTÄNDIG
+  GEPRÜFT`), der Hilfetext zu Rückgabewert 3 und der Schlusssatz der
+  Oberfläche. **Wer diese Zeilen mit einem Skript sucht, passt das
+  Suchwort an.** Rückgabewerte, `--json` und die Zeilen `NICHT GEPRÜFT: …`
+  je Stelle bleiben unverändert.
 
 * **Jede Zusammenfassung sagt, was nie gesucht wird.** Die Kommandozeile
   schließt die Zusammenfassung eines Laufs (und eines Stapels) mit

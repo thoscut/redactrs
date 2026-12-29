@@ -914,6 +914,31 @@ fn details(ui: &mut egui::Ui, state: &mut AppState, summary: &HitSummary) {
         state.edit_replacement(index, text);
     }
 
+    // „Überall schwärzen“ — der Name der Kontoinhaberin steht auf jeder
+    // Seite, kein Muster findet ihn, und wer ihn nur auf Seite 1 schwärzt,
+    // übersieht ihn auf Seite 4. Siehe [`AppState::redact_everywhere`].
+    let text = state.text_of_region(index);
+    if !text.is_empty() {
+        ui.add_space(8.0);
+        let shown = crate::state::shorten(&text, 28);
+        if ui
+            .add_sized(
+                egui::vec2(ui.available_width(), ui.spacing().interact_size.y + 4.0),
+                egui::Button::new(format!("„{shown}“ überall schwärzen")),
+            )
+            .on_hover_text(
+                "Sucht diesen Text auf allen Seiten und legt an jeder weiteren Stelle \
+                 eine Region an — ohne Rücksicht auf Groß-/Kleinschreibung. \
+                 Rückgängig mit Strg+Z.",
+            )
+            .clicked()
+        {
+            if let Err(why) = state.redact_everywhere(index) {
+                state.status = why;
+            }
+        }
+    }
+
     ui.add_space(8.0);
     let danger = ui.visuals().error_fg_color;
     if ui

@@ -292,7 +292,7 @@ cargo test -p redact-pdf --test marked_content
   entfernt) und meldet dazu „Seite 1: Unbrauchbare MediaBox (0 x 0), A4
   angenommen“ samt dem Hinweis, dass die Wirkungsprüfung dieser Seite gegen A4
   gemessen ist und nicht gegen die Angabe der Datei. Der Lauf endet mit
-  **Rückgabewert 3** — verarbeitet, aber nicht vollständig geprüft. Wer dort
+  **Rückgabewert 3** — verarbeitet, aber nicht vollständig gelesen. Wer dort
   mit eigenen Koordinaten arbeitet, rechnet gegen A4, und das steht jetzt in
   der Ausgabe statt nur in der Oberfläche.
 

@@ -341,7 +341,7 @@ fn the_batch_summary_counts_unsearched_files_separately() {
     // Eine Datei vollständig geprüft, zwei nicht — und keine davon zählt in
     // beiden Zahlen mit.
     assert!(
-        zusammenfassung.contains("3 Datei(en): 1 vollständig geprüft, 2 verarbeitet"),
+        zusammenfassung.contains("3 Datei(en): 1 vollständig gelesen, 2 verarbeitet"),
         "die Zusammenfassung verbucht die Lücken unter „verarbeitet“:\n{zusammenfassung}"
     );
     assert!(
@@ -353,7 +353,7 @@ fn the_batch_summary_counts_unsearched_files_separately() {
     let markiert = |name: &str| {
         zusammenfassung
             .lines()
-            .any(|zeile| zeile.contains(name) && zeile.contains("nicht vollständig geprüft"))
+            .any(|zeile| zeile.contains(name) && zeile.contains("nicht vollständig gelesen"))
     };
     for name in ["b-lueckenhaft.pdf", "c-lueckenhaft.pdf"] {
         assert!(
@@ -394,7 +394,7 @@ fn a_real_failure_outranks_an_incomplete_inspection() {
     );
     // Die Lücke geht dabei nicht verloren, sie steht in der Zusammenfassung.
     assert!(
-        stdout(&out).contains("1 verarbeitet (aber nicht vollständig geprüft), 1 fehlgeschlagen"),
+        stdout(&out).contains("1 verarbeitet (aber nicht vollständig gelesen), 1 fehlgeschlagen"),
         "{}",
         stdout(&out)
     );
@@ -441,7 +441,7 @@ fn the_help_documents_every_exit_code() {
         (EXIT_OK, "vollständig durchsucht"),
         (EXIT_ERROR, "Fehlgeschlagen"),
         (2, "Bedienfehler"),
-        (EXIT_INCOMPLETE, "nicht vollständig geprüft"),
+        (EXIT_INCOMPLETE, "nicht vollständig gelesen"),
     ] {
         let zeile = help
             .lines()

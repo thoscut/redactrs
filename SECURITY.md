@@ -876,7 +876,7 @@ b3/drei.pdf → b3/drei_geschwaerzt.pdf (7 Schwärzung(en))
 b3/eins.pdf → b3/eins_geschwaerzt.pdf (7 Schwärzung(en))
 b3/zwei.pdf → b3/zwei_geschwaerzt.pdf (7 Schwärzung(en))
 
-3 Datei(en): 3 vollständig geprüft, 0 verarbeitet (aber nicht vollständig geprüft), 0 fehlgeschlagen.
+3 Datei(en): 3 vollständig gelesen, 0 verarbeitet (aber nicht vollständig gelesen), 0 fehlgeschlagen.
 $ echo $?
 0
 ```
@@ -892,7 +892,7 @@ schlägt das mit 1.
 #### Rückgabewert 3 hat **drei** Bedeutungen
 
 Das ist die Stelle, an der ein Skript falsch gebaut wird. Wer den Absatz
-darüber allein liest, hält 3 für „verarbeitet, aber nicht vollständig geprüft“
+darüber allein liest, hält 3 für „verarbeitet, aber nicht vollständig gelesen“
 — und deutet dann einen **Leckfund** als eine bloß unvollständige Prüfung. Der
 `--help`-Text des Binaries nennt alle drei Fälle; hier standen bis zur
 Fix-Runde 5 nur zwei, und der dritte fehlte auch dort, wo er am meisten wehtut:
@@ -903,7 +903,7 @@ blieb.
 $ redact-rs --help | sed -n '/^  3  /,$p'
   3  Der Lauf ist gelungen, das Ergebnis ist es nicht — sieh hin.
      Drei Fälle:
-     • Verarbeitet, aber nicht vollständig geprüft. …
+     • Verarbeitet, aber nicht vollständig gelesen. …
      • --check-leaks hat mindestens einen Begriff in der Datei gefunden.
        Ein Fund ist kein Verarbeitungsfehler (das wäre 1) und kein
        Bedienfehler (das wäre 2): die Suche lief vollständig, die Antwort

@@ -57,6 +57,28 @@ bewusste Handbewegung die Schutzliste — und die Oberfläche **sagt es** in der
 Statuszeile, statt die Wirkung stillschweigend umzukehren. Strg+Z nimmt es
 zurück.
 
+### Denselben Text überall schwärzen
+
+Steht unter einem ausgewählten Rechteck lesbarer Text, bietet der Bereich
+„Auswahl“ den Knopf **„… überall schwärzen“** an. Er sucht diesen Text auf
+allen Seiten — ohne Rücksicht auf Groß-/Kleinschreibung und Menge des
+Leerraums, genau wie ein Eintrag der [Buchungsliste](kommandozeile.md#buchungsliste)
+— und legt an jeder weiteren Fundstelle ein Rechteck mit derselben
+Schwärzungsart an. Gedacht ist das für den Namen der Kontoinhaberin, den kein
+Muster findet und den man auf Seite 4 leicht übersieht.
+
+* Die neuen Rechtecke gelten als **von Hand gezogen**: eine neue Analyse
+  verwirft sie nicht, die Negativliste kann sie nicht verhindern.
+* Sie tragen ihren Text. Die Nachprüfung (unten)
+  sucht ihn deshalb nach dem Export in der Ausgabe und meldet, wenn er dort
+  noch steht.
+* Stellen, die schon ein Rechteck deckt, bekommen kein zweites. Alles
+  zusammen ist **ein** Schritt: Strg+Z nimmt es auf einmal zurück.
+* Text unter drei Zeichen wird nicht gesucht — „Nr“ stünde auf jeder Seite.
+* Ein Name, der über einen **Zeilenumbruch** läuft, wird nicht gefunden
+  (siehe [Grenzen](grenzen.md)). Die Statuszeile nennt die Seiten mit
+  Fundstellen; die übrigen bleiben anzusehen.
+
 ## Rückgängig und Wiederholen
 
 **Strg+Z** und **Strg+Y**, auch über die Knöpfe ↺ / ↻ in der Leiste. Der
@@ -177,6 +199,12 @@ gleich, wird der Text gar nicht gesucht, und die Statuszeile sagt, dass sie
 Bleiben Stellen der Datei ungeprüft, sagt die Statuszeile, wie viele es sind,
 und nennt **bis zu drei davon** beim Namen samt Grund; der Rest wird gezählt
 („… und N weitere“). „Nicht gefunden“ ist dann keine Aussage.
+
+Rechts in der Statuszeile steht nach dem Export **„Im Ordner zeigen“**. Der
+Knopf öffnet den Ordner der geschwärzten Datei — unter macOS und Windows mit
+der Datei markiert, unter Linux als Ordner (`xdg-open`). Er zeigt immer die
+Ausgabe, nie das Original, und verschwindet, sobald ein anderes Dokument
+geöffnet wird: dessen Ergebnis gibt es dann noch nicht.
 
 ## Trefferliste
 

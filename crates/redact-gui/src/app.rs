@@ -763,13 +763,66 @@ pub fn mark_coverage_gap(warning: &str) -> String {
     }
 }
 
-/// Der Satz, mit dem die CLI einen nicht vollständig geprüften Lauf schließt
+/// Zeigt eine Datei im Dateimanager des Systems — unter macOS und Windows
+/// markiert, sonst (Linux, `xdg-open`) als offener Ordner.
+///
+/// Gestartet wird und nicht gewartet: der Dateimanager gehört nicht zu
+/// diesem Programm. Ein Fehler kommt als Satz für die Statuszeile zurück.
+/// Gibt es die Datei nicht mehr, wird nichts gestartet — ein Ordner ohne die
+/// Datei darin führte zur falschen.
+pub fn reveal_in_file_manager(path: &std::path::Path) -> Result<(), String> {
+    if !path.is_file() {
+        return Err(format!(
+            "„{}“ gibt es nicht mehr — nichts zu zeigen",
+            file_name_of(path)
+        ));
+    }
+    let (program, args) = reveal_command(path);
+    // Der Dateimanager ist ein fremdes Programm am `PATH` — fehlt er, ist das
+    // eine Meldung, kein Absturz.
+    let spawned = match std::process::Command::new(program).args(&args).spawn() {
+        Ok(child) => child,
+        Err(e) => {
+            return Err(format!(
+                "Dateimanager ließ sich nicht öffnen ({e}). Die Datei liegt unter {}",
+                path.display()
+            ))
+        }
+    };
+    // Den Prozess abholen, sobald er endet — sonst bliebe unter Unix ein
+    // Zombie bis zum Programmende.
+    std::thread::spawn(move || {
+        let mut child = spawned;
+        let _ = child.wait();
+    });
+    Ok(())
+}
+
+/// Programm und Argumente hinter [`reveal_in_file_manager`] — getrennt, damit
+/// ein Test sie ansehen kann, ohne einen Dateimanager zu starten.
+pub fn reveal_command(path: &std::path::Path) -> (&'static str, Vec<std::ffi::OsString>) {
+    if cfg!(target_os = "macos") {
+        ("open", vec!["-R".into(), path.as_os_str().to_owned()])
+    } else if cfg!(windows) {
+        let mut arg = std::ffi::OsString::from("/select,");
+        arg.push(path.as_os_str());
+        ("explorer", vec![arg])
+    } else {
+        let folder = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(std::path::Path::new("."));
+        ("xdg-open", vec![folder.as_os_str().to_owned()])
+    }
+}
+
+/// Der Satz, mit dem die CLI einen nicht vollständig gelesenen Lauf schließt
 /// — ohne den Rückgabewert, den es hier nicht gibt.
 pub fn not_fully_inspected_note(gaps: usize) -> String {
     format!(
         "{gaps} Stelle(n) in diesem Dokument wurden nicht durchsucht. Was dort \
          steht, kann nicht geschwärzt worden sein — bitte das Ergebnis dort von \
-         Hand prüfen. (Verarbeitet, aber nicht vollständig geprüft.)"
+         Hand prüfen. (Verarbeitet, aber nicht vollständig gelesen.)"
     )
 }
 
@@ -2085,6 +2138,7 @@ impl RedactApp {
                 // „es wurde keine Datei geschrieben" neben der Erfolgsmeldung
                 // stehen.
                 let key = key.to_path_buf();
+                self.state.last_output = Some(out.to_path_buf());
                 self.note_export_warnings(&key, &file_name_of(out), &outcome.warnings);
                 let prefix = export_status(
                     outcome.drawn_rects,
@@ -3206,6 +3260,26 @@ impl RedactApp {
                     RichText::new("Seitenbild wird erstellt …").color(crate::theme::muted(ui)),
                 );
             }
+
+            // „Im Ordner zeigen“: die geschwärzte Datei, nicht das Original.
+            // Steht ganz rechts, solange es die Ausgabe gibt.
+            if let Some(out) = self.state.last_output.clone() {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let name = file_name_of(&out);
+                    if ui
+                        .button("Im Ordner zeigen")
+                        .on_hover_text(format!(
+                            "Öffnet den Ordner mit „{name}“ — das ist die geschwärzte \
+                             Datei. Diese verschicken, nicht das Original."
+                        ))
+                        .clicked()
+                    {
+                        if let Err(why) = reveal_in_file_manager(&out) {
+                            self.state.status = why;
+                        }
+                    }
+                });
+            }
         });
     }
 
@@ -4000,6 +4074,10 @@ mod zn_b_schreibweise_tests;
 #[cfg(test)]
 #[path = "zq_ui_tests.rs"]
 mod zq_ui_tests;
+
+#[cfg(test)]
+#[path = "zr_runde1_tests.rs"]
+mod zr_runde1_tests;
 
 // Gegenprüfung R4, Teil 2: der Prüf-Thread selbst — `start_export_check`,
 // der Haken `CheckGate`, die Warnungsliste über mehrere Ausgabedateien.

@@ -7,7 +7,7 @@ nicht leistet, steht ausführlich unter
 [Was dieses Werkzeug nicht leistet](docs/grenzen.md); diese Datei sagt nur,
 in welcher Reihenfolge davon etwas angegangen wird.
 
-Stand: 04.12.2026, veröffentlicht ist
+Stand: 29.12.2026, veröffentlicht ist
 [0.9.0](https://github.com/thoscut/redactrs/releases/tag/v0.9.0).
 
 ## In Arbeit
@@ -17,8 +17,10 @@ Stand: 04.12.2026, veröffentlicht ist
 * Die umsetzbaren Punkte aus dem Fünf-Perspektiven-Review (unten): der Satz
   „Nie gesucht“ in jeder Zusammenfassung, eine Seitenleiste ohne Scheinzahl
   vor dem ersten Dokument und die Einsteigerseite
-  [Erste Schritte mit der Oberfläche](docs/erste-schritte.md). Einzelheiten
-  im [`CHANGELOG.md`](CHANGELOG.md) unter „Unveröffentlicht“.
+  [Erste Schritte mit der Oberfläche](docs/erste-schritte.md).
+* Was die drei Expertenrunden danach umgesetzt haben (unten), allen voran
+  „… überall schwärzen“ für Namen. Einzelheiten im
+  [`CHANGELOG.md`](CHANGELOG.md) unter „Unveröffentlicht“.
 
 ## Aus dem Fünf-Perspektiven-Review (Dezember 2026)
 
@@ -31,25 +33,12 @@ die Reihenfolge nachprüfbar bleibt.
 
 ### Zuerst
 
-* **Gezogenes Rechteck auf alle gleichen Stellen übertragen.**
-  *(Kritik, Psychologie.)* Die größte Lücke in der Praxis ist nicht ein
-  weiteres Leck im Parser, sondern der Name des Kontoinhabers: kein Muster
-  findet ihn, und wer ihn auf Seite 1 von Hand schwärzt, übersieht ihn auf
-  Seite 4. Vorschlag: zieht man ein Rechteck über Text, bietet die
-  Oberfläche an, „diesen Text überall schwärzen“ — technisch ein Eintrag
-  der Buchungsliste, den heute nur kennt, wer CSV schreibt.
-* **„vollständig geprüft“ heißt „vollständig gelesen“.** *(Psychologie.)*
-  Der Stapel meldet „20 Datei(en): 20 vollständig geprüft“; gemeint ist,
-  dass jede Stelle der Datei gelesen werden konnte, verstanden wird „die
-  Dateien sind sicher“. Das Wort steht in CLI, Oberfläche, Rückgabewerten
-  und Doku — die Umbenennung braucht eine Entscheidung und einen Eintrag
-  unter *Geändert*. Bis dahin steht der Satz „Nie gesucht“ direkt darunter.
-* **Verwechslung von Original und Ergebnis.** *(Psychologie.)* Die Doku
-  nennt sie selbst den „wahrscheinlichsten Fehler überhaupt“, die
-  Oberfläche tut nichts dagegen: beide Dateien liegen nebeneinander und
-  unterscheiden sich nur im Zusatz. Denkbar: nach dem Export „Im Ordner
-  zeigen“ mit markierter Ausgabe, oder ein eigener Unterordner als
-  Vorgabe. Letzteres ändert Verhalten und braucht eine Entscheidung.
+* **Ein eigener Unterordner als Vorgabe für die Ausgabe.** *(Psychologie.)*
+  Seit Runde 1 der Expertenrunden (unten) zeigt „Im Ordner zeigen“ die
+  geschwärzte Datei; daneben liegt weiterhin das Original mit fast
+  gleichem Namen. Ein Unterordner `geschwaerzt/` trennte beide räumlich.
+  Ändert, wo Dateien landen, und damit Skripte — braucht eine
+  Entscheidung.
 
 ### Danach
 
@@ -103,6 +92,33 @@ die Reihenfolge nachprüfbar bleibt.
   Oberfläche steht auf 0.29; mehrere Umgehungen im Code (das abgeschaltete
   Widget, das den Tabulator verschluckt) beziehen sich auf genau diese
   Fassung. Ein eigener PR mit Durchlauf aller Oberflächentests.
+
+## Aus den drei Expertenrunden (Dezember 2026)
+
+Drei Durchgänge nacheinander, jeder mit denselben fünf Blickwinkeln
+(Technik, Gestaltung, Psychologie, Pädagogik, Kritik) und jeder auf dem
+Ergebnis des vorigen. Was umgesetzt ist, steht im
+[`CHANGELOG.md`](CHANGELOG.md) unter „Unveröffentlicht“; hier steht, was
+jede Runde gefunden hat und was davon offen bleibt.
+
+### Runde 1 — die drei Punkte „Zuerst“ aus dem Fünf-Perspektiven-Review
+
+Umgesetzt: „… überall schwärzen“ für den Text unter einem Rechteck,
+„vollständig gelesen“ statt „vollständig geprüft“, „Im Ordner zeigen“ nach
+dem Export.
+
+Neu gefunden und offen:
+
+* **Varianten eines Namens.** *(Kritik.)* „überall“ findet „Erika
+  Beispiel“ in jeder Schreibweise von Groß/klein und Leerraum, aber nicht
+  „E. Beispiel“, „Beispiel, Erika“ oder den Nachnamen allein. Denkbar: nach
+  „überall“ anbieten, auch jedes einzelne Wort ab vier Buchstaben zu
+  suchen — mit Vorschau der Fundzahl, weil „Beispiel“ auch ein gewöhnliches
+  Wort ist.
+* **Der Fund über einen Zeilenumbruch** ist mit „überall“ dringender
+  geworden: wer sich darauf verlässt, übersieht den einen umbrochenen
+  Namen. Steht unter „Später, nach Bedarf“; die Doku warnt an beiden
+  Stellen.
 
 ## Bekannt, wartet auf andere
 
