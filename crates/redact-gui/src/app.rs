@@ -778,24 +778,7 @@ pub fn reveal_in_file_manager(path: &std::path::Path) -> Result<(), String> {
         ));
     }
     let (program, args) = reveal_command(path);
-    // Der Dateimanager ist ein fremdes Programm am `PATH` — fehlt er, ist das
-    // eine Meldung, kein Absturz.
-    let spawned = match std::process::Command::new(program).args(&args).spawn() {
-        Ok(child) => child,
-        Err(e) => {
-            return Err(format!(
-                "Dateimanager ließ sich nicht öffnen ({e}). Die Datei liegt unter {}",
-                path.display()
-            ))
-        }
-    };
-    // Den Prozess abholen, sobald er endet — sonst bliebe unter Unix ein
-    // Zombie bis zum Programmende.
-    std::thread::spawn(move || {
-        let mut child = spawned;
-        let _ = child.wait();
-    });
-    Ok(())
+    launch(program, &args, path)
 }
 
 /// Programm und Argumente hinter [`reveal_in_file_manager`] — getrennt, damit
@@ -814,6 +797,72 @@ pub fn reveal_command(path: &std::path::Path) -> (&'static str, Vec<std::ffi::Os
             .unwrap_or(std::path::Path::new("."));
         ("xdg-open", vec![folder.as_os_str().to_owned()])
     }
+}
+
+/// Wo die Hilfe liegt: das HTML-Buch `doku/index.html` neben dem Programm,
+/// so wie es jedes Release-Archiv mitbringt (`scripts/make-archive.sh`).
+///
+/// `None`, wenn es dort nicht liegt — etwa bei einem selbst gebauten
+/// Programm unter `target/`.
+pub fn help_path() -> Option<std::path::PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let index = exe.parent()?.join("doku").join("index.html");
+    index.is_file().then_some(index)
+}
+
+/// Der Satz, wenn [`help_path`] nichts findet.
+pub const HELP_MISSING: &str = "Die Hilfe liegt im Release-Archiv unter doku/index.html \
+     und wurde neben diesem Programm nicht gefunden. Dieselben Seiten stehen unter \
+     docs/ im Quelltext, für den Einstieg docs/erste-schritte.md.";
+
+/// Öffnet die Hilfe (F1 oder der Knopf in der Statuszeile) im Browser —
+/// ohne Netz, es ist die Datei neben dem Programm.
+pub fn open_help() -> Result<(), String> {
+    let Some(index) = help_path() else {
+        return Err(HELP_MISSING.to_string());
+    };
+    let (program, args) = open_command(&index);
+    launch(program, &args, &index)
+}
+
+/// Programm und Argumente, um eine Datei mit dem Programm zu öffnen, das das
+/// System dafür vorsieht (für `index.html` der Browser).
+pub fn open_command(path: &std::path::Path) -> (&'static str, Vec<std::ffi::OsString>) {
+    let arg = vec![path.as_os_str().to_owned()];
+    if cfg!(target_os = "macos") {
+        ("open", arg)
+    } else if cfg!(windows) {
+        ("explorer", arg)
+    } else {
+        ("xdg-open", arg)
+    }
+}
+
+/// Startet ein fremdes Programm, ohne darauf zu warten. Fehlt es, kommt ein
+/// Satz für die Statuszeile zurück, der sagt, wo die Datei liegt.
+fn launch(
+    program: &str,
+    args: &[std::ffi::OsString],
+    path: &std::path::Path,
+) -> Result<(), String> {
+    // Ein fremdes Programm am `PATH` — fehlt es, ist das eine Meldung, kein
+    // Absturz.
+    let spawned = match std::process::Command::new(program).args(args).spawn() {
+        Ok(child) => child,
+        Err(e) => {
+            return Err(format!(
+                "{program} ließ sich nicht starten ({e}). Die Datei liegt unter {}",
+                path.display()
+            ))
+        }
+    };
+    // Den Prozess abholen, sobald er endet — sonst bliebe unter Unix ein
+    // Zombie bis zum Programmende.
+    std::thread::spawn(move || {
+        let mut child = spawned;
+        let _ = child.wait();
+    });
+    Ok(())
 }
 
 /// Der Satz, mit dem die CLI einen nicht vollständig gelesenen Lauf schließt
@@ -2140,6 +2189,15 @@ impl RedactApp {
                 let key = key.to_path_buf();
                 self.state.last_output = Some(out.to_path_buf());
                 self.note_export_warnings(&key, &file_name_of(out), &outcome.warnings);
+                // Seiten, die nie zu sehen waren: ein Hinweis zur Datei, wie
+                // ihre Warnungen — ein zweiter Export derselben Datei ersetzt
+                // ihn ([`RedactApp::note_export_warnings`] hat die alten
+                // gerade gestrichen).
+                if let Some(note) = self.state.unseen_pages_note() {
+                    let entry = format!("{}: {note}", file_name_of(out));
+                    self.state.warnings.push(entry.clone());
+                    self.hold_warning(&key, entry);
+                }
                 let prefix = export_status(
                     outcome.drawn_rects,
                     outcome.removed_glyphs,
@@ -3261,10 +3319,19 @@ impl RedactApp {
                 );
             }
 
-            // „Im Ordner zeigen“: die geschwärzte Datei, nicht das Original.
-            // Steht ganz rechts, solange es die Ausgabe gibt.
-            if let Some(out) = self.state.last_output.clone() {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            // Ganz rechts: die Hilfe (F1), davor „Im Ordner zeigen“ — die
+            // geschwärzte Datei, nicht das Original —, solange es die
+            // Ausgabe gibt.
+            let output = self.state.last_output.clone();
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui
+                    .button("Hilfe")
+                    .on_hover_text("Öffnet die Anleitung im Browser, ohne Netz (F1)")
+                    .clicked()
+                {
+                    self.show_help();
+                }
+                if let Some(out) = output {
                     let name = file_name_of(&out);
                     if ui
                         .button("Im Ordner zeigen")
@@ -3278,9 +3345,18 @@ impl RedactApp {
                             self.state.status = why;
                         }
                     }
-                });
-            }
+                }
+            });
         });
+    }
+
+    /// Öffnet die Hilfe; findet sie sich nicht, sagt die Statuszeile, wo sie
+    /// zu finden ist.
+    fn show_help(&mut self) {
+        match open_help() {
+            Ok(()) => self.state.status = "Hilfe im Browser geöffnet".to_string(),
+            Err(why) => self.state.status = why,
+        }
     }
 
     /// Die Werkbank: feste Leisten oben und über der Seite, Miniaturen
@@ -3861,6 +3937,10 @@ impl RedactApp {
     }
 
     fn handle_keys(&mut self, ctx: &egui::Context) {
+        // F1 gilt überall, auch in einem Textfeld — es tippt dort nichts.
+        if ctx.input(|i| i.key_pressed(Key::F1)) {
+            self.show_help();
+        }
         let keys = self.read_keys(ctx);
         let commands = key_commands(keys, self.state.selected_region.is_some());
         self.apply_key_commands(&commands);
@@ -3976,6 +4056,9 @@ impl eframe::App for RedactApp {
 
         let page_changed = self.shown_page != Some(self.state.current_page);
         self.shown_page = Some(self.state.current_page);
+        if self.state.is_loaded() {
+            self.state.mark_page_seen(self.state.current_page);
+        }
 
         // Die Statuszeile ist in beiden Ansichten eine feste Leiste: Warnungen
         // zum Export dürfen nicht hinter einer schwebenden Karte liegen.
@@ -4076,8 +4159,8 @@ mod zn_b_schreibweise_tests;
 mod zq_ui_tests;
 
 #[cfg(test)]
-#[path = "zr_runde1_tests.rs"]
-mod zr_runde1_tests;
+#[path = "zr_expertenrunden_tests.rs"]
+mod zr_expertenrunden_tests;
 
 // Gegenprüfung R4, Teil 2: der Prüf-Thread selbst — `start_export_check`,
 // der Haken `CheckGate`, die Warnungsliste über mehrere Ausgabedateien.

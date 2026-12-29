@@ -143,6 +143,7 @@ Strg einen Unterschied, siehe unten.
 
 | Taste | Wirkung |
 |---|---|
+| F1 | Hilfe öffnen (das HTML-Buch `doku/index.html` neben dem Programm, ohne Netz; auch über „Hilfe“ rechts in der Statuszeile) |
 | Strg+O | PDF öffnen |
 | Strg+S | Geschwärztes PDF exportieren |
 | Strg+R | Rechteck in der Mitte der gezeigten Seite anlegen und auswählen (wie der Knopf „🔲 Rechteck“) |
@@ -200,6 +201,12 @@ Bleiben Stellen der Datei ungeprüft, sagt die Statuszeile, wie viele es sind,
 und nennt **bis zu drei davon** beim Namen samt Grund; der Rest wird gezählt
 („… und N weitere“). „Nicht gefunden“ ist dann keine Aussage.
 
+Hat der Export Seiten, die nie in der Hauptansicht standen, sagt eine
+Warnung welche: „Seiten 3, 4 nie angesehen — dort kann noch ein Name oder
+eine Anschrift stehen.“ Seite 1 zählt nach dem Öffnen als angesehen, eine
+Miniatur nicht. Es ist ein Hinweis, keine Sperre; wer jede Seite durchgeht
+und noch einmal exportiert, bekommt ihn nicht mehr.
+
 Rechts in der Statuszeile steht nach dem Export **„Im Ordner zeigen“**. Der
 Knopf öffnet den Ordner der geschwärzten Datei — unter macOS und Windows mit
 der Datei markiert, unter Linux als Ordner (`xdg-open`). Er zeigt immer die
@@ -216,6 +223,16 @@ verwirft (blockiert, doppelt), stehen ausgegraut und durchgestrichen statt
 angehakt und farbig. Geschützte Einträge der Negativliste werden **nicht**
 durchgestrichen — durchgestrichen läse sich wie „entfernt“, gemeint ist das
 Gegenteil; dort steht das Wort „geschützt“.
+
+Jede Zeile nennt Seite, **Art** und Wert: die Art in einem Wort („IBAN“,
+„Konto“, „Steuer-ID“, „Telefon“ …; „Liste“ und „Schutz“ für die
+Buchungsliste, „Hand“ für ein selbst gezogenes Rechteck, „überall“ für eines
+aus „… überall schwärzen“). Bei elf Ziffern sagt erst sie, ob das eine
+Steuer-ID oder eine Kontonummer ist. Ein selbst gezogenes Rechteck zeigt als
+Wert den Text darunter; steht dort keiner (etwa auf einem Bild), „(ohne
+Text)“. Dieser Text dient nur der Anzeige — die Nachprüfung sucht ihn nicht,
+weil ein Rechteck über einem halben Wort sonst jedes andere Vorkommen dieser
+Silbe als Leck meldete.
 
 Je Eintrag lässt sich
 

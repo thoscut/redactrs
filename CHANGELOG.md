@@ -53,6 +53,23 @@ Befunde stehen in der [`ROADMAP.md`](ROADMAP.md).
   den Ordner der geschwärzten Datei (macOS und Windows: mit der Datei
   markiert). Gilt nur für das Dokument, zu dem die Ausgabe gehört.
 
+* **Die Trefferliste nennt die Art.** Jede Zeile trägt zwischen Seite und
+  Wert ein Wort: „IBAN“, „Konto“, „Steuer-ID“, „Telefon“ …, „Liste“ und
+  „Schutz“ für die Buchungsliste, „Hand“ und „überall“ für Rechtecke. Bei
+  elf Ziffern war vorher erst in der Sprechblase zu sehen, ob eine Steuer-ID
+  oder eine Kontonummer gemeint war.
+* **Selbst gezogene Rechtecke zeigen ihren Text.** Statt „(ohne Text)“ steht
+  in Liste und „Auswahl“ der Text unter dem Rechteck. Nur zur Anzeige: die
+  Nachprüfung sucht ihn weiterhin nicht (ein halbes Wort meldete sonst jedes
+  andere Vorkommen der Silbe als Leck).
+* **Hinweis auf nie angesehene Seiten.** Der Export nennt in den Warnungen
+  die Seiten, die nie in der Hauptansicht standen („Seiten 3, 4 nie
+  angesehen …“). Seite 1 zählt nach dem Öffnen als angesehen. Ein Hinweis,
+  keine Sperre.
+* **Hilfe mit F1.** F1 oder „Hilfe“ rechts in der Statuszeile öffnet das
+  HTML-Buch `doku/index.html`, das neben dem Programm im Release-Archiv
+  liegt — ohne Netz. Fehlt es, sagt die Statuszeile, wo die Seiten stehen.
+
 ### Geändert
 
 * **„vollständig geprüft“ heißt jetzt „vollständig gelesen“.** Gemeint war

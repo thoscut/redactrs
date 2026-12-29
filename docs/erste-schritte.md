@@ -81,6 +81,9 @@ Zusatz `_geschwaerzt` im Namen. Das Original wird nie überschrieben.
 Gleich danach prüft das Programm die neue Datei: es sucht darin nach allen
 Texten, die gerade entfernt wurden. Das Ergebnis steht unten in der
 Statuszeile. Steht dort eine Warnung, lesen Sie sie, bevor Sie weitermachen.
+Haben Sie eine Seite nie aufgeschlagen, sagt die Warnung auch das — „Seite 4
+nie angesehen“. Blättern Sie dorthin, prüfen Sie die Seite und exportieren
+Sie noch einmal.
 
 ### 5. Ergebnis ansehen und richtig weitergeben
 
@@ -117,6 +120,12 @@ PDF-Betrachter — und sehen Sie jede Seite an. Dann:
 | **Review** | der gespeicherte Arbeitsstand: welche Treffer an- und abgewählt sind. Enthält die Treffer im Klartext |
 | **Protokoll / Audit-Log** | Nachweis, was beim Export geschehen ist. Enthält unter Umständen Klartext |
 | **NICHT GEPRÜFT** | ein Teil der Datei konnte nicht gelesen werden; was dort steht, ist **nicht** geschwärzt. Diese Stelle von Hand prüfen |
+
+## Hilfe im Programm
+
+**F1** oder der Knopf „Hilfe“ unten rechts öffnet diese Anleitung samt allen
+anderen Seiten im Browser — ohne Internet, die Seiten liegen im Ordner
+`doku` neben dem Programm.
 
 ## Wenn etwas nicht klappt
 

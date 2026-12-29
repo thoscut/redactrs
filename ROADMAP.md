@@ -42,30 +42,15 @@ die Reihenfolge nachprüfbar bleibt.
 
 ### Danach
 
-* **Seiten als „durchgesehen“ abhaken.** *(Psychologie.)* Die Doku
-  verlangt die Sichtprüfung jeder Seite; die Oberfläche merkt nicht, ob sie
-  stattfand. Ein Häkchen je Miniatur und ein Hinweis beim Export, wenn
-  Seiten nie gezeigt wurden, machte aus der Bitte einen Ablauf. Kostet
-  einen Klick je Seite — deshalb eine Entscheidung, keine Korrektur.
 * **Vorschau des Ergebnisses.** *(Gestaltung.)* Auf der Seite stehen
   Rahmen, nicht Balken. Wie die Ausgabe aussieht, sieht man erst nach dem
   Export in einem anderen Programm. Ein Umschalter „Ergebnis zeigen“, der
   die Rechtecke so malt, wie sie geschrieben werden (Balken, weiß, Ersatz),
   schlösse die Lücke zwischen Absicht und Ergebnis.
-* **Art des Treffers in der Zeile.** *(Gestaltung, Pädagogik.)* Die
-  Trefferliste zeigt Seite und Wert, die Art (IBAN, BIC, Telefon) erst nach
-  einem Klick oder in der Sprechblase. Bei „12345678901“ ist ohne Art nicht
-  zu sehen, ob das eine Steuer-ID oder eine Kontonummer ist. Braucht eine
-  kurze Bezeichnung je Muster, die es heute nicht gibt (nur `id` und lange
-  Beschreibung).
 * **Umschalter für Ansicht und Thema nur als Symbol.** *(Gestaltung.)*
   Widerspricht der eigenen Regel der Leiste („Symbol und Text, nie nur ein
   Symbol“, `crates/redact-gui/src/toolbar.rs`); der Grund ist die Breite bei
   1280 Punkt. Ausweg: beide in ein Menü „Ansicht“ mit Text.
-* **Hilfe aus der Oberfläche heraus.** *(Pädagogik.)* Das HTML-Buch liegt
-  in jedem Release-Archiv, die Oberfläche verweist nirgends darauf. Ein
-  Knopf oder F1, der `doku/index.html` neben dem Programm öffnet, sofern es
-  dort liegt — ohne Netz, wie alles andere.
 
 ### Aufräumen, ohne Eile
 
@@ -119,6 +104,29 @@ Neu gefunden und offen:
   geworden: wer sich darauf verlässt, übersieht den einen umbrochenen
   Namen. Steht unter „Später, nach Bedarf“; die Doku warnt an beiden
   Stellen.
+
+### Runde 2 — „Danach“: was die Trefferliste und der Export sagen
+
+Umgesetzt: die Art des Treffers in jeder Zeile, der Text unter einem
+selbst gezogenen Rechteck in Liste und Auswahl, der Hinweis auf nie
+angesehene Seiten beim Export, die Hilfe mit F1. Der Hinweis ersetzt den
+Vorschlag „Seiten als durchgesehen abhaken“: die Oberfläche merkt selbst,
+welche Seite in der Hauptansicht stand, und kostet so keinen Klick.
+
+Neu gefunden und offen:
+
+* **„Angesehen“ ist nicht „geprüft“.** *(Psychologie, Kritik.)* Wer mit
+  Bild ab durchblättert, gilt für jede Seite als „angesehen“, auch nach
+  einer Zehntelsekunde. Eine Mindestzeit je Seite wäre Gängelei; ehrlicher
+  ist, das Wort im Hinweis so zu lassen und es in der Doku zu erklären (ist
+  geschehen). Beobachten, ob es als Entwarnung gelesen wird.
+* **Spaltenbreite der Art bei großer Schrift.** *(Gestaltung.)* Die Spalte
+  ist 56 Punkt breit; mit einer größeren Systemschrift wird „Steuer-ID“
+  abgeschnitten. Die Breite sollte aus der Schrift folgen, nicht fest sein.
+* **Hilfe bei installierten Paketen.** *(Technik, Pädagogik.)* F1 sucht
+  `doku/` neben dem Programm. Wer das Binary nach `/usr/local/bin` kopiert,
+  bekommt nur den Hinweis, wo die Seiten liegen. Ein Paket (deb, Homebrew)
+  bräuchte einen zweiten Suchort, etwa `../share/doc/redact-rs/`.
 
 ## Bekannt, wartet auf andere
 

@@ -737,6 +737,11 @@ fn zb5_ein_abgewaehlter_text_ist_eine_entscheidung_kein_leck() {
     );
     assert_eq!(plan.kept_literal, vec![true, false], "{plan:?}");
 
+    // Jede Seite angesehen — sonst stünde der Hinweis auf nie angesehene
+    // Seiten (Expertenrunde 2) neben dem Vorbehalt, um den es hier geht.
+    for page in 0..app.state.page_count() {
+        app.state.mark_page_seen(page);
+    }
     app.export_to(out.clone());
     app.wait_for_export();
     app.wait_for_export_checks();

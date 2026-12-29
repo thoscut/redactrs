@@ -315,6 +315,42 @@ pub fn plain_description(source: &Source) -> String {
     }
 }
 
+/// Die Art eines Treffers in einem Wort — für die Spalte der Trefferliste.
+///
+/// Bei „12345678901“ ist ohne Art nicht zu sehen, ob das eine Steuer-ID oder
+/// eine Kontonummer ist; die lange Beschreibung ([`plain_description`]) stand
+/// bisher nur in der Sprechblase und unter „Auswahl“. Ein Muster aus
+/// `--patterns-config`, das die Oberfläche nicht kennt, zeigt seine ID.
+pub fn short_kind(source: &Source) -> String {
+    match source {
+        Source::Pattern { pattern_id, .. } => match pattern_id.as_str() {
+            "iban_de" | "iban_intl" => "IBAN",
+            "glaeubiger_id" => "Gläub.-ID",
+            "konto_nr" => "Konto",
+            "blz" => "BLZ",
+            "bic" => "BIC",
+            "amount_eur" => "Betrag",
+            "date_de" => "Datum",
+            "credit_card" => "Karte",
+            "steuer_id" => "Steuer-ID",
+            "email" => "E-Mail",
+            "phone_de" => "Telefon",
+            other => return shorten(other, 10),
+        }
+        .to_string(),
+        Source::Booking {
+            match_type: MatchType::Positive,
+            ..
+        } => "Liste".to_string(),
+        Source::Booking {
+            match_type: MatchType::Negative,
+            ..
+        } => "Schutz".to_string(),
+        Source::Manual { reason } if reason.starts_with("überall: ") => "überall".to_string(),
+        Source::Manual { .. } => "Hand".to_string(),
+    }
+}
+
 /// Beschreibung eines eingebauten Musters; sonst wenigstens dessen Namen.
 fn pattern_description(id: &str) -> String {
     static TABLE: OnceLock<HashMap<String, String>> = OnceLock::new();
@@ -1600,6 +1636,14 @@ pub struct AppState {
     /// Export, geleert beim Dokumentwechsel — eine Ausgabe des vorigen
     /// Dokuments zu zeigen wäre genau die Verwechslung, gegen die das hilft.
     pub last_output: Option<PathBuf>,
+    /// Seiten (0-basiert), die in der Hauptansicht gezeigt wurden.
+    ///
+    /// Die Doku verlangt, jede Seite anzusehen — nur Namen, Anschriften und
+    /// Freitext findet kein Muster. Bisher merkte die Oberfläche nicht, ob das
+    /// geschah. Jetzt nennt der Export die Seiten, die nie gezeigt wurden
+    /// ([`AppState::unseen_pages_note`]); eine Miniatur zählt nicht, auf ihr
+    /// ist kein Name zu lesen. Geleert beim Dokumentwechsel.
+    seen_pages: BTreeSet<usize>,
 }
 
 impl Default for AppState {
@@ -1629,6 +1673,7 @@ impl Default for AppState {
             nudging: None,
             deleted_hits: BTreeMap::new(),
             last_output: None,
+            seen_pages: BTreeSet::new(),
         }
     }
 }
@@ -1896,6 +1941,9 @@ impl AppState {
         // Verlauf.
         self.deleted_hits.clear();
         self.last_output = None;
+        // Nach dem Öffnen steht Seite 1 in der Hauptansicht.
+        self.seen_pages.clear();
+        self.mark_page_seen(0);
         self.end_edit_sessions();
         self.extract_warnings = warnings.clone();
         self.warnings = warnings;
@@ -2444,6 +2492,67 @@ impl AppState {
             }
         }
         redact_pipeline::text_under(&self.runs, entry.region.page, entry.region.rect)
+    }
+
+    /// Merkt sich, dass diese Seite in der Hauptansicht zu sehen war.
+    pub fn mark_page_seen(&mut self, page: usize) {
+        if page < self.page_count() {
+            self.seen_pages.insert(page);
+        }
+    }
+
+    /// Die Seiten (1-basiert), die nie in der Hauptansicht standen.
+    pub fn unseen_pages(&self) -> Vec<usize> {
+        (0..self.page_count())
+            .filter(|p| !self.seen_pages.contains(p))
+            .map(|p| p + 1)
+            .collect()
+    }
+
+    /// Der Hinweis beim Export, wenn Seiten nie angesehen wurden — `None`,
+    /// wenn jede Seite einmal zu sehen war.
+    ///
+    /// Ein Hinweis, keine Sperre: wer die Datei vorher in einem anderen
+    /// Programm durchgesehen hat, soll nicht jede Seite noch einmal
+    /// durchklicken müssen.
+    pub fn unseen_pages_note(&self) -> Option<String> {
+        let unseen = self.unseen_pages();
+        if unseen.is_empty() {
+            return None;
+        }
+        Some(format!(
+            "{} nie angesehen — dort kann noch ein Name oder eine Anschrift stehen. \
+             Vor dem Weitergeben ansehen.",
+            page_list(&unseen)
+        ))
+    }
+
+    /// Die Beschriftung einer Trefferzeile — wie [`AnnotatedRegion::label`],
+    /// aber ein selbst gezogenes Rechteck zeigt den Text darunter statt
+    /// „(ohne Text)“.
+    ///
+    /// **Nur zur Anzeige**: der Text wird nicht in die Region geschrieben.
+    /// Ein Rechteck über einem halben Wort trüge sonst „Muster“ statt
+    /// „Mustermann“ als Suchbegriff in die Nachprüfung, und die meldete jedes
+    /// andere „Muster“ im Dokument als Leck.
+    pub fn row_label(&self, index: usize) -> String {
+        let Some(entry) = self.regions.get(index) else {
+            return String::new();
+        };
+        let label = entry.label();
+        if !matches!(entry.region.source, Source::Manual { .. }) || !label.ends_with("(ohne Text)")
+        {
+            return label;
+        }
+        let under = self.text_of_region(index);
+        if under.is_empty() {
+            return label;
+        }
+        format!(
+            "S.{} {}",
+            entry.region.page.saturating_add(1),
+            shorten(&under, 34)
+        )
     }
 
     /// „Diesen Text überall schwärzen“: legt an jeder weiteren Stelle des
