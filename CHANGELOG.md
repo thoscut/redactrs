@@ -112,6 +112,12 @@ Befunde stehen in der [`ROADMAP.md`](ROADMAP.md).
   Bau ab. Das Format des Zeitstempels bleibt RFC 3339 auf Sekunden mit
   Versatz (UTC als `Z`). Dazu `url` 2.5.9 (RUSTSEC-2026-0592, nur über den
   Dateidialog im Baum) und ein nicht zurückgezogenes `pin-project-lite`.
+* **`serde_json` 1.0.157** (RUSTSEC-2026-0649, -0650, -0659; liest
+  Review-Datei, Regionsdatei und Audit-Log) und **`zbus` 5.19.2**
+  (RUSTSEC-2026-0724, nur über den Dateidialog im Baum). Dazu die
+  zurückgezogenen `serde`/`serde_core`/`serde_derive` 1.0.229 und
+  `owned_ttf_parser` 0.25.1 angehoben; `ab_glyph` 0.2.33 passt zum neuen
+  `owned_ttf_parser`. `cargo deny` brach sonst den Bau ab.
 
 ### Doku
 
