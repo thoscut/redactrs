@@ -1644,6 +1644,11 @@ pub struct AppState {
     /// ([`AppState::unseen_pages_note`]); eine Miniatur zählt nicht, auf ihr
     /// ist kein Name zu lesen. Geleert beim Dokumentwechsel.
     seen_pages: BTreeSet<usize>,
+    /// „Ergebnis zeigen“: Schwärzungen so malen, wie sie in die Datei
+    /// geschrieben werden (deckend, in ihrer Farbe, mit Ersatztext), statt
+    /// als farbige Rahmen. Eine Ansichtsfrage — sie gilt über den
+    /// Dokumentwechsel hinaus und ändert nichts an der Ausgabe.
+    pub show_result: bool,
 }
 
 impl Default for AppState {
@@ -1674,6 +1679,7 @@ impl Default for AppState {
             deleted_hits: BTreeMap::new(),
             last_output: None,
             seen_pages: BTreeSet::new(),
+            show_result: false,
         }
     }
 }

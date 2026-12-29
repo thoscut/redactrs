@@ -42,11 +42,6 @@ die Reihenfolge nachprüfbar bleibt.
 
 ### Danach
 
-* **Vorschau des Ergebnisses.** *(Gestaltung.)* Auf der Seite stehen
-  Rahmen, nicht Balken. Wie die Ausgabe aussieht, sieht man erst nach dem
-  Export in einem anderen Programm. Ein Umschalter „Ergebnis zeigen“, der
-  die Rechtecke so malt, wie sie geschrieben werden (Balken, weiß, Ersatz),
-  schlösse die Lücke zwischen Absicht und Ergebnis.
 * **Umschalter für Ansicht und Thema nur als Symbol.** *(Gestaltung.)*
   Widerspricht der eigenen Regel der Leiste („Symbol und Text, nie nur ein
   Symbol“, `crates/redact-gui/src/toolbar.rs`); der Grund ist die Breite bei
@@ -60,19 +55,17 @@ die Reihenfolge nachprüfbar bleibt.
   Beleg, für Anwender Lärm. Vorschlag: Belege in aufklappbare Abschnitte
   oder nach `docs/architektur.md`; die neue Seite
   [Erste Schritte](docs/erste-schritte.md) zeigt den Ton.
-* **Eine Seite „Sicherheit in einer Minute“.** *(Pädagogik, Kritik.)*
-  `SECURITY.md` hat über 2 000 Zeilen, `CHANGELOG.md` über 1 600. Je mehr
-  geschrieben steht, desto weniger wird gelesen — auch das Wichtige. Oben
-  in `SECURITY.md` eine Zusammenfassung: was zugesichert ist, was nicht,
-  was der Nutzer tun muss, mit Verweisen nach unten.
 * **Testdateien nach Thema statt nach Prüfrunde benennen.** *(Technik.)*
   `zq_ui_tests.rs`, `rev6_tests.rs`, `zg_r4_tests.rs`: wer einen Test zur
   Tastatur sucht, muss die Geschichte der Prüfrunden kennen. Ein
   Umbenennen ohne inhaltliche Änderung, am besten in einem eigenen PR.
 * **Große Module teilen.** *(Technik.)* `redact-gui/src/app.rs` (rund
-  6 900 Zeilen), `redact-pdf/src/content.rs` (6 200) und
-  `redact-gui/src/state.rs` (5 500) tragen jeweils mehrere Aufgaben. Kein
-  Fehler heute, aber jede weitere Prüfrunde wird dort teurer.
+  7 100 Zeilen), `redact-pdf/src/content.rs` (6 200) und
+  `redact-gui/src/state.rs` (5 900) tragen jeweils mehrere Aufgaben. Kein
+  Fehler heute, aber jede weitere Prüfrunde wird dort teurer — die drei
+  Expertenrunden haben `app.rs` und `state.rs` um zusammen rund 600 Zeilen
+  wachsen lassen. Ein naheliegender erster Schnitt: Export und
+  Nachprüfung aus `app.rs` in ein eigenes Modul.
 * **egui/eframe auf eine aktuelle Fassung heben.** *(Technik.)* Die
   Oberfläche steht auf 0.29; mehrere Umgehungen im Code (das abgeschaltete
   Widget, das den Tabulator verschluckt) beziehen sich auf genau diese
@@ -127,6 +120,46 @@ Neu gefunden und offen:
   `doku/` neben dem Programm. Wer das Binary nach `/usr/local/bin` kopiert,
   bekommt nur den Hinweis, wo die Seiten liegen. Ein Paket (deb, Homebrew)
   bräuchte einen zweiten Suchort, etwa `../share/doc/redact-rs/`.
+
+### Runde 3 — sehen, was herauskommt, und wissen, worauf man sich verlässt
+
+Umgesetzt: „Ergebnis zeigen“ unter „Ausgabe“ (die Seite so, wie sie
+geschrieben wird) und „In einer Minute“ am Anfang von
+[`SECURITY.md`](SECURITY.md).
+
+Neu gefunden und offen — das ist zugleich der Blick der Kritik auf alle
+drei Runden:
+
+* **Die Oberfläche kann jetzt mehr, als eine Seite der Doku trägt.**
+  *(Pädagogik.)* `docs/oberflaeche.md` ist um vier Abschnitte gewachsen.
+  Die Einsteigerseite hält Schritt, aber die Reihenfolge der Referenzseite
+  folgt der Entstehung, nicht dem Arbeitsablauf (öffnen, durchsehen,
+  ergänzen, prüfen, exportieren). Umstellen, wenn der nächste Abschnitt
+  dazukommt.
+* **„Ergebnis zeigen“ zeigt das Seitenbild des Originals darunter.**
+  *(Technik, Gestaltung.)* Gemalt wird über dem gerasterten Original. Bei
+  einem Bild, aus dem die Pixel herausgeschnitten werden, sieht das gleich
+  aus; bei Text, der neben einem Balken stehen bleibt, ebenso. Ein echtes
+  Rendern der geschwärzten Fassung (schwärzen im Speicher, dann rastern)
+  wäre die ehrliche Vorschau — und zeigte auch, was die Polsterung beim
+  Nachbartext wirklich wegnimmt. Kostet je Seite einen Schwärzungslauf.
+* **Ein von Hand gezogenes Rechteck schneidet Buchstaben an.**
+  *(Gestaltung, Psychologie.)* Erst „Ergebnis zeigen“ macht es sichtbar:
+  wer „Musterfirma GmbH“ mit der Maus umfährt, trifft halbe Buchstaben
+  links und rechts. „… überall schwärzen“ legt seine Rechtecke dagegen
+  genau auf die Glyphen. Denkbar: ein gezogenes Rechteck über Text auf die
+  Glyphenkästen einrasten lassen (mit Alt zum Abschalten). Ändert, was die
+  Hand zieht — braucht eine Entscheidung.
+* **Ein Rückgabewert für „nie angesehene Seiten“ gibt es nicht.**
+  *(Kritik.)* Der Hinweis lebt nur in der Oberfläche. Das ist richtig so —
+  die Kommandozeile hat keine Ansicht —, aber das Audit-Log der Oberfläche
+  könnte festhalten, welche Seiten gezeigt wurden. Dann stünde im Nachweis,
+  ob die Sichtprüfung stattfand.
+* **Drei Runden haben die Oberfläche um fünf Bedienelemente erweitert.**
+  *(Gestaltung, Kritik.)* Jedes ist begründet, zusammen machen sie die
+  rechte Spalte und die Statuszeile voller. Bevor ein sechstes dazukommt,
+  lohnt eine Runde mit echten Nutzern statt mit Gutachtern: welche der
+  Hinweise werden gelesen, welche weggeklickt?
 
 ## Bekannt, wartet auf andere
 

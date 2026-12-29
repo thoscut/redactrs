@@ -79,6 +79,18 @@ Muster findet und den man auf Seite 4 leicht übersieht.
   (siehe [Grenzen](grenzen.md)). Die Statuszeile nennt die Seiten mit
   Fundstellen; die übrigen bleiben anzusehen.
 
+### Ergebnis zeigen
+
+Auf der Seite stehen farbige **Rahmen**: sie zeigen, was geschwärzt werden
+soll und woher der Treffer kommt. Wie die Ausgabe aussieht, zeigt das
+Häkchen **„Ergebnis zeigen“** unter „Ausgabe“ in der Seitenleiste: jede
+Schwärzung wird dann so gemalt, wie sie in die Datei geschrieben wird —
+schwarz, weiß oder weiß mit Ersatztext, samt Polsterung. Abgewählte,
+blockierte und schützende Einträge verschwinden, denn in der Ausgabe stehen
+sie auch nicht. Die Farben kommen aus derselben Quelle wie beim Schreiben;
+die Schrift des Ersatztexts ist genähert. An der Ausgabe ändert das Häkchen
+nichts. Zum Bearbeiten (Eckgriffe, Trefferfarben) nimmt man es wieder weg.
+
 ## Rückgängig und Wiederholen
 
 **Strg+Z** und **Strg+Y**, auch über die Knöpfe ↺ / ↻ in der Leiste. Der

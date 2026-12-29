@@ -3549,6 +3549,23 @@ impl RedactApp {
                 for index in self.state.regions_on_page(page) {
                     let entry = &self.state.regions[index];
                     let screen = viewer::pdf_to_screen(&entry.region.rect, &view, zoom, origin);
+                    // „Ergebnis zeigen“: nur, was geschrieben wird, und so,
+                    // wie es geschrieben wird — die gepolsterte Fläche,
+                    // deckend. Was nicht geschwärzt wird, steht in der
+                    // Ausgabe nicht und hier auch nicht.
+                    if self.state.show_result {
+                        if summary.outcome(index).is_redacted() {
+                            if let Some(filled) = viewer::padded_rect(screen, padding) {
+                                viewer::paint_result(
+                                    &painter,
+                                    filled,
+                                    &entry.action,
+                                    self.state.selected_region == Some(index),
+                                );
+                            }
+                        }
+                        continue;
+                    }
                     if summary.outcome(index).is_redacted() {
                         viewer::paint_padding(&painter, screen, entry.color.rgb(), padding);
                     }

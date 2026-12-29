@@ -13,6 +13,48 @@ ein zusätzliches Risiko.
 
 ---
 
+## In einer Minute
+
+Dieses Dokument ist lang, weil jede Zusage darin gemessen ist. Wer nur
+wissen will, worauf er sich verlassen kann, liest diesen Abschnitt.
+
+**Darauf können Sie sich verlassen**
+
+* **Was geschwärzt wird, ist aus der Datei entfernt** — Text aus dem Inhalt,
+  Pixel aus Bildern, dazu Metadaten, Formularwerte und Lesezeichen. Nicht
+  bloß übermalt. Einzelheiten unter [Was zugesichert wird](docs/zusicherungen.md).
+* **Das Original bleibt unverändert.** Das Ergebnis ist eine neue Datei.
+* **Kein Netz.** Das Programm lädt nichts nach und meldet nichts.
+* **Eine präparierte Datei legt den Rechner nicht lahm**: Speicher,
+  Rechenzeit und Verschachtelung sind begrenzt (siehe „Grenzen für
+  Eingabedateien“ unten). Geschrieben werden nur die verlangten Dateien —
+  Ausgabe, Protokoll, Review —, jeweils über eine Zwischendatei im selben
+  Verzeichnis, nie in `/tmp`.
+* **Was nicht gelesen werden konnte, wird gesagt**: „NICHT GEPRÜFT“ in der
+  Ausgabe und Rückgabewert 3 statt 0.
+
+**Darauf nicht**
+
+* **Gefunden wird nur, was nach einem Muster aussieht** — IBAN,
+  Kontonummer, Telefonnummer und Verwandte. **Namen, Anschriften, Freitext
+  und Text in Bildern werden nie gesucht.** Die Zusammenfassung sagt das bei
+  jedem Lauf.
+* **„0 Schwärzungen“ heißt nicht „nichts Schützenswertes“** (siehe den
+  Abschnitt dazu unten).
+* **Die Nachprüfung prüft eine Liste, nicht die Datei**: sie sucht, was
+  gerade geschwärzt wurde, und sonst nichts.
+
+**Was Sie selbst tun müssen**
+
+1. Jede Seite des **Ergebnisses** ansehen, bevor es das Haus verlässt.
+2. Namen und Anschriften selbst markieren (in der Oberfläche: Rechteck
+   ziehen, dann „… überall schwärzen“).
+3. Die Datei mit `_geschwaerzt` im Namen verschicken — nicht das Original,
+   und nicht das Protokoll (`_audit`) oder die Review-Datei (`_review`): die
+   enthalten Klartext.
+
+---
+
 ## Bedrohungsmodell
 
 **Nicht vertrauenswürdig — das Eingabe-PDF.**

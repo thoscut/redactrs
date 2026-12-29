@@ -73,6 +73,10 @@ den Namen. Rechts unter „Auswahl“ erscheint dann der Knopf
 mit. Sehen Sie trotzdem jede Seite an: ein Name, der am Zeilenende
 umgebrochen ist, wird so nicht gefunden.
 
+Wollen Sie sehen, wie das Ergebnis aussehen wird, setzen Sie rechts unter
+„Ausgabe“ das Häkchen **„Ergebnis zeigen“**: dann stehen da schwarze Balken statt
+farbiger Rahmen.
+
 ### 4. Exportieren
 
 „Exportieren“ (Strg+S) schreibt eine **neue** Datei, standardmäßig mit dem

@@ -70,6 +70,17 @@ pub fn show(
     ui.add_space(SECTION_GAP);
     crate::app::section_title(ui, "Ausgabe");
     output_name(ui, state);
+    // Rahmen zeigen die Absicht, nicht das Ergebnis: wie die Ausgabe
+    // aussieht, sah man bisher erst nach dem Export in einem anderen
+    // Programm. Hier und nicht in der Ansichtsleiste: dort brach die
+    // Beschriftung bei 1280 Punkt Fensterbreite Buchstabe für Buchstabe um.
+    if state.is_loaded() {
+        crate::app::accent_checkbox(ui, &mut state.show_result, "Ergebnis zeigen").on_hover_text(
+            "Malt jede Schwärzung so, wie sie in die Datei geschrieben wird — \
+                 schwarz, weiß oder mit Ersatztext, samt Polsterung. Abgewählte \
+                 Treffer verschwinden. Ändert nichts an der Ausgabe.",
+        );
+    }
     ui.add_space(SECTION_GAP);
 
     crate::app::section_title(ui, "Treffer");

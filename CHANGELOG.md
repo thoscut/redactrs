@@ -70,6 +70,12 @@ Befunde stehen in der [`ROADMAP.md`](ROADMAP.md).
   HTML-Buch `doku/index.html`, das neben dem Programm im Release-Archiv
   liegt — ohne Netz. Fehlt es, sagt die Statuszeile, wo die Seiten stehen.
 
+* **„Ergebnis zeigen“.** Ein Häkchen unter „Ausgabe“ malt jede
+  Schwärzung so, wie sie geschrieben wird (schwarz, weiß, Ersatztext, samt
+  Polsterung) und blendet aus, was nicht geschwärzt wird. Bisher waren nur
+  Rahmen zu sehen; wie die Ausgabe aussieht, zeigte erst ein anderes
+  Programm.
+
 ### Geändert
 
 * **„vollständig geprüft“ heißt jetzt „vollständig gelesen“.** Gemeint war
@@ -109,6 +115,10 @@ Befunde stehen in der [`ROADMAP.md`](ROADMAP.md).
 
 ### Doku
 
+* **`SECURITY.md` beginnt mit „In einer Minute“**: worauf man sich
+  verlassen kann, worauf nicht und was man selbst tun muss — mit Verweisen
+  in die gemessenen Abschnitte darunter. Die Datei hat über 2 000 Zeilen;
+  das Wichtigste stand bisher verstreut.
 * Neue Seite [Erste Schritte mit der Oberfläche](docs/erste-schritte.md):
   in fünf Schritten zur geschwärzten Datei, ohne Kommandozeile und ohne
   Quelltextverweise, mit den Farben der Trefferliste und einer Wörterliste
