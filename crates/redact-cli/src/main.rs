@@ -30,7 +30,7 @@ pub const EXIT_ERROR: u8 = 1;
 /// mitgegebene Datei passt nicht ([`RedactError::Config`]).
 pub const EXIT_USAGE: u8 = 2;
 
-/// **Verarbeitet, aber nicht vollständig geprüft.**
+/// **Verarbeitet, aber nicht vollständig gelesen.**
 ///
 /// Die Ausgabe ist geschrieben, und was gefunden wurde, ist geschwärzt. Für
 /// einen Teil des Dokuments konnte die Analyse aber nicht einstehen: ein Font
@@ -79,7 +79,7 @@ pub const EXIT_USAGE: u8 = 2;
 /// **Verschachtelungstiefe** der Objektsicht: unterhalb davon liest sie nicht
 /// weiter.
 /// Beides ist dieselbe Nachricht wie eine Deckungslücke beim Schwärzen —
-/// „verarbeitet, aber nicht vollständig geprüft“ — und bekommt dieselbe Zahl,
+/// „verarbeitet, aber nicht vollständig gelesen“ — und bekommt dieselbe Zahl,
 /// auch ohne Fund. Die Stellen stehen als `NICHT GEPRÜFT: …` in der Ausgabe;
 /// siehe `check::report`.
 pub const EXIT_INCOMPLETE: u8 = 3;
@@ -414,8 +414,8 @@ pub(crate) fn write_never_searched(out: &mut impl Write) -> std::io::Result<()> 
 /// $ echo $?
 /// 3                                                 # sonst nichts
 /// $ redact-rs e1.pdf e2.pdf -f --quiet             # zwei Dateien
-/// NICHT VOLLSTÄNDIG GEPRÜFT e1.pdf: Seite 1: Unbrauchbare MediaBox (0 x 0) …
-/// NICHT VOLLSTÄNDIG GEPRÜFT e2.pdf: Seite 1: Unbrauchbare MediaBox (0 x 0) …
+/// NICHT VOLLSTÄNDIG GELESEN e1.pdf: Seite 1: Unbrauchbare MediaBox (0 x 0) …
+/// NICHT VOLLSTÄNDIG GELESEN e2.pdf: Seite 1: Unbrauchbare MediaBox (0 x 0) …
 /// ```
 ///
 /// Derselbe Befund, derselbe Schalter, und ob er zu lesen ist, hing daran, wie
@@ -451,7 +451,7 @@ fn report_warnings(outcome: &Outcome, nur_lücken: bool) {
             "\n{gaps} Stelle(n) in diesem Dokument wurden nicht durchsucht. Was dort \
              steht, kann nicht geschwärzt worden sein — bitte das Ergebnis dort von \
              Hand prüfen. (Rückgabewert {EXIT_INCOMPLETE}: verarbeitet, aber nicht \
-             vollständig geprüft.)"
+             vollständig gelesen.)"
         );
     }
 }

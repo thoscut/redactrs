@@ -57,6 +57,40 @@ bewusste Handbewegung die Schutzliste — und die Oberfläche **sagt es** in der
 Statuszeile, statt die Wirkung stillschweigend umzukehren. Strg+Z nimmt es
 zurück.
 
+### Denselben Text überall schwärzen
+
+Steht unter einem ausgewählten Rechteck lesbarer Text, bietet der Bereich
+„Auswahl“ den Knopf **„… überall schwärzen“** an. Er sucht diesen Text auf
+allen Seiten — ohne Rücksicht auf Groß-/Kleinschreibung und Menge des
+Leerraums, genau wie ein Eintrag der [Buchungsliste](kommandozeile.md#buchungsliste)
+— und legt an jeder weiteren Fundstelle ein Rechteck mit derselben
+Schwärzungsart an. Gedacht ist das für den Namen der Kontoinhaberin, den kein
+Muster findet und den man auf Seite 4 leicht übersieht.
+
+* Die neuen Rechtecke gelten als **von Hand gezogen**: eine neue Analyse
+  verwirft sie nicht, die Negativliste kann sie nicht verhindern.
+* Sie tragen ihren Text. Die Nachprüfung (unten)
+  sucht ihn deshalb nach dem Export in der Ausgabe und meldet, wenn er dort
+  noch steht.
+* Stellen, die schon ein Rechteck deckt, bekommen kein zweites. Alles
+  zusammen ist **ein** Schritt: Strg+Z nimmt es auf einmal zurück.
+* Text unter drei Zeichen wird nicht gesucht — „Nr“ stünde auf jeder Seite.
+* Ein Name, der über einen **Zeilenumbruch** läuft, wird nicht gefunden
+  (siehe [Grenzen](grenzen.md)). Die Statuszeile nennt die Seiten mit
+  Fundstellen; die übrigen bleiben anzusehen.
+
+### Ergebnis zeigen
+
+Auf der Seite stehen farbige **Rahmen**: sie zeigen, was geschwärzt werden
+soll und woher der Treffer kommt. Wie die Ausgabe aussieht, zeigt das
+Häkchen **„Ergebnis zeigen“** unter „Ausgabe“ in der Seitenleiste: jede
+Schwärzung wird dann so gemalt, wie sie in die Datei geschrieben wird —
+schwarz, weiß oder weiß mit Ersatztext, samt Polsterung. Abgewählte,
+blockierte und schützende Einträge verschwinden, denn in der Ausgabe stehen
+sie auch nicht. Die Farben kommen aus derselben Quelle wie beim Schreiben;
+die Schrift des Ersatztexts ist genähert. An der Ausgabe ändert das Häkchen
+nichts. Zum Bearbeiten (Eckgriffe, Trefferfarben) nimmt man es wieder weg.
+
 ## Rückgängig und Wiederholen
 
 **Strg+Z** und **Strg+Y**, auch über die Knöpfe ↺ / ↻ in der Leiste. Der
@@ -121,6 +155,7 @@ Strg einen Unterschied, siehe unten.
 
 | Taste | Wirkung |
 |---|---|
+| F1 | Hilfe öffnen (das HTML-Buch `doku/index.html` neben dem Programm, ohne Netz; auch über „Hilfe“ rechts in der Statuszeile) |
 | Strg+O | PDF öffnen |
 | Strg+S | Geschwärztes PDF exportieren |
 | Strg+R | Rechteck in der Mitte der gezeigten Seite anlegen und auswählen (wie der Knopf „🔲 Rechteck“) |
@@ -178,6 +213,18 @@ Bleiben Stellen der Datei ungeprüft, sagt die Statuszeile, wie viele es sind,
 und nennt **bis zu drei davon** beim Namen samt Grund; der Rest wird gezählt
 („… und N weitere“). „Nicht gefunden“ ist dann keine Aussage.
 
+Hat der Export Seiten, die nie in der Hauptansicht standen, sagt eine
+Warnung welche: „Seiten 3, 4 nie angesehen — dort kann noch ein Name oder
+eine Anschrift stehen.“ Seite 1 zählt nach dem Öffnen als angesehen, eine
+Miniatur nicht. Es ist ein Hinweis, keine Sperre; wer jede Seite durchgeht
+und noch einmal exportiert, bekommt ihn nicht mehr.
+
+Rechts in der Statuszeile steht nach dem Export **„Im Ordner zeigen“**. Der
+Knopf öffnet den Ordner der geschwärzten Datei — unter macOS und Windows mit
+der Datei markiert, unter Linux als Ordner (`xdg-open`). Er zeigt immer die
+Ausgabe, nie das Original, und verschwindet, sobald ein anderes Dokument
+geöffnet wird: dessen Ergebnis gibt es dann noch nicht.
+
 ## Trefferliste
 
 Rechts neben der Seite steht die Trefferliste (in der Ansicht „Fokus“ als
@@ -188,6 +235,16 @@ verwirft (blockiert, doppelt), stehen ausgegraut und durchgestrichen statt
 angehakt und farbig. Geschützte Einträge der Negativliste werden **nicht**
 durchgestrichen — durchgestrichen läse sich wie „entfernt“, gemeint ist das
 Gegenteil; dort steht das Wort „geschützt“.
+
+Jede Zeile nennt Seite, **Art** und Wert: die Art in einem Wort („IBAN“,
+„Konto“, „Steuer-ID“, „Telefon“ …; „Liste“ und „Schutz“ für die
+Buchungsliste, „Hand“ für ein selbst gezogenes Rechteck, „überall“ für eines
+aus „… überall schwärzen“). Bei elf Ziffern sagt erst sie, ob das eine
+Steuer-ID oder eine Kontonummer ist. Ein selbst gezogenes Rechteck zeigt als
+Wert den Text darunter; steht dort keiner (etwa auf einem Bild), „(ohne
+Text)“. Dieser Text dient nur der Anzeige — die Nachprüfung sucht ihn nicht,
+weil ein Rechteck über einem halben Wort sonst jedes andere Vorkommen dieser
+Silbe als Leck meldete.
 
 Je Eintrag lässt sich
 

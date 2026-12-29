@@ -159,9 +159,9 @@ fn a_broken_file_is_reported_and_the_rest_of_the_batch_runs() {
     // ersten Zahl und die mittlere ist 0.
     let summary = stdout(&out);
     assert!(summary.contains("3 Datei(en)"), "{summary}");
-    assert!(summary.contains("2 vollständig geprüft"), "{summary}");
+    assert!(summary.contains("2 vollständig gelesen"), "{summary}");
     assert!(
-        summary.contains("0 verarbeitet (aber nicht vollständig geprüft)"),
+        summary.contains("0 verarbeitet (aber nicht vollständig gelesen)"),
         "{summary}"
     );
     assert!(summary.contains("1 fehlgeschlagen"), "{summary}");

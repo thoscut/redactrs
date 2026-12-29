@@ -70,6 +70,17 @@ pub fn show(
     ui.add_space(SECTION_GAP);
     crate::app::section_title(ui, "Ausgabe");
     output_name(ui, state);
+    // Rahmen zeigen die Absicht, nicht das Ergebnis: wie die Ausgabe
+    // aussieht, sah man bisher erst nach dem Export in einem anderen
+    // Programm. Hier und nicht in der Ansichtsleiste: dort brach die
+    // Beschriftung bei 1280 Punkt Fensterbreite Buchstabe für Buchstabe um.
+    if state.is_loaded() {
+        crate::app::accent_checkbox(ui, &mut state.show_result, "Ergebnis zeigen").on_hover_text(
+            "Malt jede Schwärzung so, wie sie in die Datei geschrieben wird — \
+                 schwarz, weiß oder mit Ersatztext, samt Polsterung. Abgewählte \
+                 Treffer verschwinden. Ändert nichts an der Ausgabe.",
+        );
+    }
     ui.add_space(SECTION_GAP);
 
     crate::app::section_title(ui, "Treffer");
@@ -480,6 +491,8 @@ pub fn hit_row_height(ui: &egui::Ui) -> f32 {
 const HIT_ROW_EXTRA: f32 = 4.0;
 /// Breite der Spalte mit der Seitenzahl („S.12“).
 const PAGE_COLUMN: f32 = 34.0;
+/// Breite der Spalte mit der Art des Treffers („Steuer-ID“, „Telefon“).
+const KIND_COLUMN: f32 = 56.0;
 
 /// Die Trefferliste — nur die **sichtbaren** Zeilen werden aufgebaut.
 ///
@@ -534,7 +547,8 @@ pub(crate) fn hit_row(
     let selected = state.selected_region == Some(index);
     let mut enabled = entry.enabled;
     let color = entry.color;
-    let label = entry.label();
+    let label = state.row_label(index);
+    let kind = crate::state::short_kind(&entry.region.source);
     let outcome = summary.outcome(index);
     let tooltip = format!("{}\n{}", entry.description(), outcome_tooltip(outcome));
 
@@ -605,6 +619,17 @@ pub(crate) fn hit_row(
                 page_rect.left_center(),
                 egui::Align2::LEFT_CENTER,
                 &page_text,
+                egui::TextStyle::Small.resolve(ui.style()),
+                crate::theme::muted(ui),
+            );
+            // Die Art in einem Wort (IBAN, Konto, Hand …) — bei elf Ziffern
+            // sagt erst sie, was das ist.
+            let (kind_rect, _) = ui
+                .allocate_exact_size(egui::vec2(KIND_COLUMN, rect.height()), egui::Sense::hover());
+            ui.painter().text(
+                kind_rect.left_center(),
+                egui::Align2::LEFT_CENTER,
+                &kind,
                 egui::TextStyle::Small.resolve(ui.style()),
                 crate::theme::muted(ui),
             );
@@ -800,8 +825,8 @@ fn details(ui: &mut egui::Ui, state: &mut AppState, summary: &HitSummary) {
 
     crate::app::section_title(ui, "Auswahl");
     let color = entry.color;
-    let value = entry
-        .label()
+    let value = state
+        .row_label(index)
         .split_once(' ')
         .map(|(_, value)| value.to_string())
         .unwrap_or_default();
@@ -912,6 +937,31 @@ fn details(ui: &mut egui::Ui, state: &mut AppState, summary: &HitSummary) {
         state.set_action(index, action);
     } else if let Some(text) = typed {
         state.edit_replacement(index, text);
+    }
+
+    // „Überall schwärzen“ — der Name der Kontoinhaberin steht auf jeder
+    // Seite, kein Muster findet ihn, und wer ihn nur auf Seite 1 schwärzt,
+    // übersieht ihn auf Seite 4. Siehe [`AppState::redact_everywhere`].
+    let text = state.text_of_region(index);
+    if !text.is_empty() {
+        ui.add_space(8.0);
+        let shown = crate::state::shorten(&text, 28);
+        if ui
+            .add_sized(
+                egui::vec2(ui.available_width(), ui.spacing().interact_size.y + 4.0),
+                egui::Button::new(format!("„{shown}“ überall schwärzen")),
+            )
+            .on_hover_text(
+                "Sucht diesen Text auf allen Seiten und legt an jeder weiteren Stelle \
+                 eine Region an — ohne Rücksicht auf Groß-/Kleinschreibung. \
+                 Rückgängig mit Strg+Z.",
+            )
+            .clicked()
+        {
+            if let Err(why) = state.redact_everywhere(index) {
+                state.status = why;
+            }
+        }
     }
 
     ui.add_space(8.0);

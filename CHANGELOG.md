@@ -35,10 +35,60 @@ in [`docs/pruefverlauf-0.7.0.md`](docs/pruefverlauf-0.7.0.md).
 ## Unveröffentlicht
 
 Aus dem Fünf-Perspektiven-Review (Technik und Sicherheit, Gestaltung,
-Psychologie, Pädagogik, Gesamtkritik). Die offenen Befunde stehen in der
-[`ROADMAP.md`](ROADMAP.md).
+Psychologie, Pädagogik, Gesamtkritik) und den drei Expertenrunden danach,
+die die drei vordringlichen Punkte der Roadmap umgesetzt haben. Die offenen
+Befunde stehen in der [`ROADMAP.md`](ROADMAP.md).
+
+### Neu
+
+* **„… überall schwärzen“ in der Oberfläche.** Steht unter dem ausgewählten
+  Rechteck lesbarer Text, legt ein Knopf im Bereich „Auswahl“ an jeder
+  weiteren Stelle des Dokuments, an der derselbe Text steht, ein Rechteck an
+  — gesucht wie ein Eintrag der Buchungsliste (Groß-/Kleinschreibung und
+  Leerraum egal). Gedacht für den Namen, den kein Muster findet und den man
+  auf Seite 4 übersieht. Die neuen Rechtecke gelten als von Hand gezogen,
+  tragen ihren Text (die Nachprüfung sucht ihn also in der Ausgabe) und sind
+  zusammen ein Schritt im Verlauf. Unter drei Zeichen wird nicht gesucht.
+* **„Im Ordner zeigen“ nach dem Export.** Rechts in der Statuszeile; öffnet
+  den Ordner der geschwärzten Datei (macOS und Windows: mit der Datei
+  markiert). Gilt nur für das Dokument, zu dem die Ausgabe gehört.
+
+* **Die Trefferliste nennt die Art.** Jede Zeile trägt zwischen Seite und
+  Wert ein Wort: „IBAN“, „Konto“, „Steuer-ID“, „Telefon“ …, „Liste“ und
+  „Schutz“ für die Buchungsliste, „Hand“ und „überall“ für Rechtecke. Bei
+  elf Ziffern war vorher erst in der Sprechblase zu sehen, ob eine Steuer-ID
+  oder eine Kontonummer gemeint war.
+* **Selbst gezogene Rechtecke zeigen ihren Text.** Statt „(ohne Text)“ steht
+  in Liste und „Auswahl“ der Text unter dem Rechteck. Nur zur Anzeige: die
+  Nachprüfung sucht ihn weiterhin nicht (ein halbes Wort meldete sonst jedes
+  andere Vorkommen der Silbe als Leck).
+* **Hinweis auf nie angesehene Seiten.** Der Export nennt in den Warnungen
+  die Seiten, die nie in der Hauptansicht standen („Seiten 3, 4 nie
+  angesehen …“). Seite 1 zählt nach dem Öffnen als angesehen. Ein Hinweis,
+  keine Sperre.
+* **Hilfe mit F1.** F1 oder „Hilfe“ rechts in der Statuszeile öffnet das
+  HTML-Buch `doku/index.html`, das neben dem Programm im Release-Archiv
+  liegt — ohne Netz. Fehlt es, sagt die Statuszeile, wo die Seiten stehen.
+
+* **„Ergebnis zeigen“.** Ein Häkchen unter „Ausgabe“ malt jede
+  Schwärzung so, wie sie geschrieben wird (schwarz, weiß, Ersatztext, samt
+  Polsterung) und blendet aus, was nicht geschwärzt wird. Bisher waren nur
+  Rahmen zu sehen; wie die Ausgabe aussieht, zeigte erst ein anderes
+  Programm.
 
 ### Geändert
+
+* **„vollständig geprüft“ heißt jetzt „vollständig gelesen“.** Gemeint war
+  immer: jede Stelle der Datei konnte gelesen werden — verstanden wurde „die
+  Datei ist sicher“. Betroffen sind die Zusammenfassung des Stapels
+  (`20 Datei(en): 20 vollständig gelesen, 0 verarbeitet (aber nicht
+  vollständig gelesen), 0 fehlgeschlagen.`), die Markierung
+  `← nicht vollständig gelesen`, die stderr-Zeile
+  `NICHT VOLLSTÄNDIG GELESEN <datei>: …` (bisher `NICHT VOLLSTÄNDIG
+  GEPRÜFT`), der Hilfetext zu Rückgabewert 3 und der Schlusssatz der
+  Oberfläche. **Wer diese Zeilen mit einem Skript sucht, passt das
+  Suchwort an.** Rückgabewerte, `--json` und die Zeilen `NICHT GEPRÜFT: …`
+  je Stelle bleiben unverändert.
 
 * **Jede Zusammenfassung sagt, was nie gesucht wird.** Die Kommandozeile
   schließt die Zusammenfassung eines Laufs (und eines Stapels) mit
@@ -62,9 +112,19 @@ Psychologie, Pädagogik, Gesamtkritik). Die offenen Befunde stehen in der
   Bau ab. Das Format des Zeitstempels bleibt RFC 3339 auf Sekunden mit
   Versatz (UTC als `Z`). Dazu `url` 2.5.9 (RUSTSEC-2026-0592, nur über den
   Dateidialog im Baum) und ein nicht zurückgezogenes `pin-project-lite`.
+* **`serde_json` 1.0.157** (RUSTSEC-2026-0649, -0650, -0659; liest
+  Review-Datei, Regionsdatei und Audit-Log) und **`zbus` 5.19.2**
+  (RUSTSEC-2026-0724, nur über den Dateidialog im Baum). Dazu die
+  zurückgezogenen `serde`/`serde_core`/`serde_derive` 1.0.229 und
+  `owned_ttf_parser` 0.25.1 angehoben; `ab_glyph` 0.2.33 passt zum neuen
+  `owned_ttf_parser`. `cargo deny` brach sonst den Bau ab.
 
 ### Doku
 
+* **`SECURITY.md` beginnt mit „In einer Minute“**: worauf man sich
+  verlassen kann, worauf nicht und was man selbst tun muss — mit Verweisen
+  in die gemessenen Abschnitte darunter. Die Datei hat über 2 000 Zeilen;
+  das Wichtigste stand bisher verstreut.
 * Neue Seite [Erste Schritte mit der Oberfläche](docs/erste-schritte.md):
   in fünf Schritten zur geschwärzten Datei, ohne Kommandozeile und ohne
   Quelltextverweise, mit den Farben der Trefferliste und einer Wörterliste

@@ -396,6 +396,77 @@ pub fn pattern_states(config: &Config) -> Result<Vec<redact_patterns::PatternDef
     Ok(pattern_matcher(config)?.defs().to_vec())
 }
 
+/// Der Text, den ein Rechteck auf einer Seite überdeckt.
+///
+/// Ein Zeichen zählt, wenn der **Mittelpunkt** seines Kastens im Rechteck
+/// liegt — ein Rechteck, das einen Namen knapp umfasst, nimmt so nicht die
+/// halb angeschnittenen Nachbarn mit. Mehrere Zeilen werden mit einem
+/// Leerzeichen verbunden, Leerraum am Rand fällt weg. Leer, wenn das Rechteck
+/// keinen gelesenen Text trifft (etwa auf einem Bild).
+///
+/// Grundlage von „überall schwärzen“ in der Oberfläche: aus dem gezogenen
+/// Rechteck wird der Suchtext für [`find_text_everywhere`].
+pub fn text_under(runs: &[TextRun], page: usize, rect: Rect) -> String {
+    let rect = rect.normalized();
+    let mut lines: Vec<String> = Vec::new();
+    for run in runs
+        .iter()
+        .filter(|r| r.page == page && r.rect.intersects(&rect))
+    {
+        let line: String = run
+            .glyphs
+            .iter()
+            .filter(|g| rect.contains(g.rect.center()))
+            .map(|g| g.ch)
+            .collect();
+        let line = line.trim();
+        if !line.is_empty() {
+            lines.push(line.to_string());
+        }
+    }
+    lines.join(" ")
+}
+
+/// Kürzester Text, den [`find_text_everywhere`] sucht (in Zeichen ohne
+/// Leerraum).
+///
+/// Ein, zwei Zeichen kommen auf jeder Seite dutzendfach vor: „überall“ würde
+/// aus einem versehentlich über „Nr“ gezogenen Rechteck Hunderte Schwärzungen
+/// machen, die niemand mehr durchsieht.
+pub const MIN_EVERYWHERE_CHARS: usize = 3;
+
+/// Alle Stellen im Dokument, an denen `text` steht — mit derselben Suche wie
+/// ein Eintrag der Buchungsliste.
+///
+/// Also ohne Rücksicht auf Groß-/Kleinschreibung und Menge des Leerraums,
+/// Ligaturen als ihre Buchstaben (siehe `redact_booking::normalize`). Was die
+/// Buchungsliste nicht findet, findet auch das hier nicht: **ein Text, der
+/// über einen Zeilenumbruch läuft, wird nicht gefunden** (siehe
+/// `docs/grenzen.md`).
+///
+/// Die Regionen tragen die Herkunft der Buchungsliste; wer sie anders führen
+/// will (die Oberfläche macht daraus manuelle Regionen, damit eine neue
+/// Analyse sie nicht verwirft), setzt [`Region::source`] selbst. Ein Text mit
+/// weniger als [`MIN_EVERYWHERE_CHARS`] Zeichen ist ein Fehler.
+pub fn find_text_everywhere(runs: &[TextRun], text: &str) -> Result<Vec<Region>> {
+    let significant = text.chars().filter(|c| !c.is_whitespace()).count();
+    if significant < MIN_EVERYWHERE_CHARS {
+        return Err(RedactError::Booking(format!(
+            "Zu kurz zum Suchen: „{}“ — mindestens {MIN_EVERYWHERE_CHARS} Zeichen",
+            text.trim()
+        )));
+    }
+    let entry = redact_core::BookingEntry {
+        id: "ueberall".to_string(),
+        list_type: redact_core::ListType::Positive,
+        pattern: text.to_string(),
+        context_before: None,
+        context_after: None,
+        is_regex: false,
+    };
+    BookingMatcher::new(vec![entry])?.find_matches(runs)
+}
+
 /// Ergebnis eines Laufs — Grundlage für die Ausgabe auf der Konsole und für
 /// die Statuszeile der Oberfläche.
 #[derive(Debug, Clone, Default, serde::Serialize)]
@@ -1639,6 +1710,42 @@ mod tests {
             Vec::new(),
             Vec::new(),
         )
+    }
+
+    /// „Überall schwärzen“: das Rechteck über einem Namen liefert genau den
+    /// Namen, und die Suche findet ihn in jeder Zeile und auf jeder Seite —
+    /// auch in anderer Schreibweise.
+    #[test]
+    fn text_under_a_rect_is_found_everywhere() {
+        let first = text_run("Inhaber: Max Mustermann");
+        let mut second = text_run("Empfaenger MAX  MUSTERMANN, Berlin");
+        second.page = 3;
+        for g in &mut second.glyphs {
+            g.rect.ll.y += 50.0;
+            g.rect.ur.y += 50.0;
+        }
+        let second = TextRun::new(3, second.glyphs);
+        let runs = vec![first, second];
+
+        // „Max Mustermann“ steht bei Zeichen 9 … 23, jedes 6 pt breit; das
+        // Rechteck schneidet die Nachbarn „:“ und das Zeilenende knapp an.
+        let rect = Rect::new(9.0 * 6.0 - 2.0, 99.0, 23.0 * 6.0 + 2.0, 111.0);
+        let text = text_under(&runs, 0, rect);
+        assert_eq!(text, "Max Mustermann");
+        // Auf einer anderen Seite steht an derselben Stelle nichts.
+        assert_eq!(text_under(&runs, 1, rect), "");
+
+        let found = find_text_everywhere(&runs, &text).unwrap();
+        let pages: Vec<usize> = found.iter().map(|r| r.page).collect();
+        assert_eq!(pages, vec![0, 3], "{found:#?}");
+    }
+
+    #[test]
+    fn find_text_everywhere_refuses_very_short_text() {
+        let runs = vec![text_run("Nr 12 Nr 13")];
+        assert!(find_text_everywhere(&runs, " Nr ").is_err());
+        assert!(find_text_everywhere(&runs, "").is_err());
+        assert_eq!(find_text_everywhere(&runs, "Nr 12").unwrap().len(), 1);
     }
 
     /// Zweite Verteidigung hinter `MAX_PAGE_INDEX`, Gegenstück zu

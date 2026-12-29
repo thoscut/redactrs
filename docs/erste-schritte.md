@@ -67,6 +67,16 @@ Empfängern, Verwendungszwecke.
 verschieben es, Strg+Pfeil ändert die Größe. Ein falsches Rechteck löscht die
 Entf-Taste; Strg+Z nimmt jeden Schritt zurück.
 
+**Steht Ihr Name auf mehreren Seiten?** Ziehen Sie das Rechteck einmal über
+den Namen. Rechts unter „Auswahl“ erscheint dann der Knopf
+„„Ihr Name“ überall schwärzen“. Er markiert den Namen auf allen anderen Seiten
+mit. Sehen Sie trotzdem jede Seite an: ein Name, der am Zeilenende
+umgebrochen ist, wird so nicht gefunden.
+
+Wollen Sie sehen, wie das Ergebnis aussehen wird, setzen Sie rechts unter
+„Ausgabe“ das Häkchen **„Ergebnis zeigen“**: dann stehen da schwarze Balken statt
+farbiger Rahmen.
+
 ### 4. Exportieren
 
 „Exportieren“ (Strg+S) schreibt eine **neue** Datei, standardmäßig mit dem
@@ -75,6 +85,9 @@ Zusatz `_geschwaerzt` im Namen. Das Original wird nie überschrieben.
 Gleich danach prüft das Programm die neue Datei: es sucht darin nach allen
 Texten, die gerade entfernt wurden. Das Ergebnis steht unten in der
 Statuszeile. Steht dort eine Warnung, lesen Sie sie, bevor Sie weitermachen.
+Haben Sie eine Seite nie aufgeschlagen, sagt die Warnung auch das — „Seite 4
+nie angesehen“. Blättern Sie dorthin, prüfen Sie die Seite und exportieren
+Sie noch einmal.
 
 ### 5. Ergebnis ansehen und richtig weitergeben
 
@@ -83,7 +96,8 @@ PDF-Betrachter — und sehen Sie jede Seite an. Dann:
 
 * **Die richtige Datei verschicken.** Die Verwechslung von Original und
   Ergebnis ist der häufigste Fehler überhaupt. Die richtige trägt
-  `_geschwaerzt` im Namen.
+  `_geschwaerzt` im Namen. Der Knopf „Im Ordner zeigen“ unten rechts öffnet
+  den Ordner mit genau dieser Datei.
 * **Das Protokoll nicht mitschicken.** Neben der Ausgabe entsteht eine Datei
   mit `_audit` im Namen. Sie hält fest, was geschwärzt wurde, und kann dazu
   Klartext enthalten. Sie gehört zu Ihren Unterlagen, nicht zum Empfänger.
@@ -110,6 +124,12 @@ PDF-Betrachter — und sehen Sie jede Seite an. Dann:
 | **Review** | der gespeicherte Arbeitsstand: welche Treffer an- und abgewählt sind. Enthält die Treffer im Klartext |
 | **Protokoll / Audit-Log** | Nachweis, was beim Export geschehen ist. Enthält unter Umständen Klartext |
 | **NICHT GEPRÜFT** | ein Teil der Datei konnte nicht gelesen werden; was dort steht, ist **nicht** geschwärzt. Diese Stelle von Hand prüfen |
+
+## Hilfe im Programm
+
+**F1** oder der Knopf „Hilfe“ unten rechts öffnet diese Anleitung samt allen
+anderen Seiten im Browser — ohne Internet, die Seiten liegen im Ordner
+`doku` neben dem Programm.
 
 ## Wenn etwas nicht klappt
 

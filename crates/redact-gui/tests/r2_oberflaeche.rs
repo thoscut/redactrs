@@ -360,7 +360,7 @@ fn luecke_im_export_steht_vorn() {
         "die Statuszeile muss die Lücke gekennzeichnet zeigen: {status}"
     );
     assert!(
-        status.contains("nicht vollständig geprüft"),
+        status.contains("nicht vollständig gelesen"),
         "derselbe Satz wie in der CLI fehlt: {status}"
     );
     assert!(

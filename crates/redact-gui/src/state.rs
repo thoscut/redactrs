@@ -315,6 +315,42 @@ pub fn plain_description(source: &Source) -> String {
     }
 }
 
+/// Die Art eines Treffers in einem Wort — für die Spalte der Trefferliste.
+///
+/// Bei „12345678901“ ist ohne Art nicht zu sehen, ob das eine Steuer-ID oder
+/// eine Kontonummer ist; die lange Beschreibung ([`plain_description`]) stand
+/// bisher nur in der Sprechblase und unter „Auswahl“. Ein Muster aus
+/// `--patterns-config`, das die Oberfläche nicht kennt, zeigt seine ID.
+pub fn short_kind(source: &Source) -> String {
+    match source {
+        Source::Pattern { pattern_id, .. } => match pattern_id.as_str() {
+            "iban_de" | "iban_intl" => "IBAN",
+            "glaeubiger_id" => "Gläub.-ID",
+            "konto_nr" => "Konto",
+            "blz" => "BLZ",
+            "bic" => "BIC",
+            "amount_eur" => "Betrag",
+            "date_de" => "Datum",
+            "credit_card" => "Karte",
+            "steuer_id" => "Steuer-ID",
+            "email" => "E-Mail",
+            "phone_de" => "Telefon",
+            other => return shorten(other, 10),
+        }
+        .to_string(),
+        Source::Booking {
+            match_type: MatchType::Positive,
+            ..
+        } => "Liste".to_string(),
+        Source::Booking {
+            match_type: MatchType::Negative,
+            ..
+        } => "Schutz".to_string(),
+        Source::Manual { reason } if reason.starts_with("überall: ") => "überall".to_string(),
+        Source::Manual { .. } => "Hand".to_string(),
+    }
+}
+
 /// Beschreibung eines eingebauten Musters; sonst wenigstens dessen Namen.
 fn pattern_description(id: &str) -> String {
     static TABLE: OnceLock<HashMap<String, String>> = OnceLock::new();
@@ -1392,6 +1428,20 @@ impl AnnotatedRegion {
     }
 }
 
+/// „Seite 3“, „Seiten 2, 4, 7“; ab neun Seiten nur die ersten acht und „…“.
+pub fn page_list(pages: &[usize]) -> String {
+    let mut pages = pages.to_vec();
+    pages.sort_unstable();
+    pages.dedup();
+    let shown: Vec<String> = pages.iter().take(8).map(usize::to_string).collect();
+    let more = if pages.len() > 8 { ", …" } else { "" };
+    match pages.len() {
+        0 => String::new(),
+        1 => format!("Seite {}", shown[0]),
+        _ => format!("Seiten {}{more}", shown.join(", ")),
+    }
+}
+
 /// Kürzt einen Text auf `max` Zeichen (zeichen-, nicht byteweise).
 pub fn shorten(text: &str, max: usize) -> String {
     if text.chars().count() <= max {
@@ -1577,6 +1627,28 @@ pub struct AppState {
     /// vergessen, und die stehen gelassene Zeile gilt wieder als Fund — ein
     /// Fehlalarm, den ein erneutes Löschen (oder Abwählen) aufhebt.
     deleted_hits: BTreeMap<RegionId, String>,
+    /// Die zuletzt geschriebene Ausgabe **dieses** Dokuments.
+    ///
+    /// Grundlage für „Im Ordner zeigen“ in der Statuszeile: Original und
+    /// Ergebnis liegen nebeneinander und unterscheiden sich nur im Zusatz,
+    /// und die Verwechslung beim Verschicken ist der häufigste Fehler
+    /// überhaupt (`docs/erste-schritte.md`). Gesetzt nach einem geglückten
+    /// Export, geleert beim Dokumentwechsel — eine Ausgabe des vorigen
+    /// Dokuments zu zeigen wäre genau die Verwechslung, gegen die das hilft.
+    pub last_output: Option<PathBuf>,
+    /// Seiten (0-basiert), die in der Hauptansicht gezeigt wurden.
+    ///
+    /// Die Doku verlangt, jede Seite anzusehen — nur Namen, Anschriften und
+    /// Freitext findet kein Muster. Bisher merkte die Oberfläche nicht, ob das
+    /// geschah. Jetzt nennt der Export die Seiten, die nie gezeigt wurden
+    /// ([`AppState::unseen_pages_note`]); eine Miniatur zählt nicht, auf ihr
+    /// ist kein Name zu lesen. Geleert beim Dokumentwechsel.
+    seen_pages: BTreeSet<usize>,
+    /// „Ergebnis zeigen“: Schwärzungen so malen, wie sie in die Datei
+    /// geschrieben werden (deckend, in ihrer Farbe, mit Ersatztext), statt
+    /// als farbige Rahmen. Eine Ansichtsfrage — sie gilt über den
+    /// Dokumentwechsel hinaus und ändert nichts an der Ausgabe.
+    pub show_result: bool,
 }
 
 impl Default for AppState {
@@ -1605,6 +1677,9 @@ impl Default for AppState {
             replacing: None,
             nudging: None,
             deleted_hits: BTreeMap::new(),
+            last_output: None,
+            seen_pages: BTreeSet::new(),
+            show_result: false,
         }
     }
 }
@@ -1871,6 +1946,10 @@ impl AppState {
         // Die gelöschten Zeilen gehörten zum vorigen Dokument — wie der
         // Verlauf.
         self.deleted_hits.clear();
+        self.last_output = None;
+        // Nach dem Öffnen steht Seite 1 in der Hauptansicht.
+        self.seen_pages.clear();
+        self.mark_page_seen(0);
         self.end_edit_sessions();
         self.extract_warnings = warnings.clone();
         self.warnings = warnings;
@@ -2402,6 +2481,168 @@ impl AppState {
             self.nudging = Some(id);
         }
         self.set_region_rect(index, target)
+    }
+
+    /// Der Text unter einer Region: ihr eigener, sonst der, den ihr Rechteck
+    /// auf der Seite überdeckt ([`redact_pipeline::text_under`]).
+    ///
+    /// Leer, wenn das Rechteck keinen gelesenen Text trifft — etwa ein Bild
+    /// oder eine eingescannte Seite.
+    pub fn text_of_region(&self, index: usize) -> String {
+        let Some(entry) = self.regions.get(index) else {
+            return String::new();
+        };
+        if let Some(text) = entry.region.text.as_deref().map(str::trim) {
+            if !text.is_empty() {
+                return text.to_string();
+            }
+        }
+        redact_pipeline::text_under(&self.runs, entry.region.page, entry.region.rect)
+    }
+
+    /// Merkt sich, dass diese Seite in der Hauptansicht zu sehen war.
+    pub fn mark_page_seen(&mut self, page: usize) {
+        if page < self.page_count() {
+            self.seen_pages.insert(page);
+        }
+    }
+
+    /// Die Seiten (1-basiert), die nie in der Hauptansicht standen.
+    pub fn unseen_pages(&self) -> Vec<usize> {
+        (0..self.page_count())
+            .filter(|p| !self.seen_pages.contains(p))
+            .map(|p| p + 1)
+            .collect()
+    }
+
+    /// Der Hinweis beim Export, wenn Seiten nie angesehen wurden — `None`,
+    /// wenn jede Seite einmal zu sehen war.
+    ///
+    /// Ein Hinweis, keine Sperre: wer die Datei vorher in einem anderen
+    /// Programm durchgesehen hat, soll nicht jede Seite noch einmal
+    /// durchklicken müssen.
+    pub fn unseen_pages_note(&self) -> Option<String> {
+        let unseen = self.unseen_pages();
+        if unseen.is_empty() {
+            return None;
+        }
+        Some(format!(
+            "{} nie angesehen — dort kann noch ein Name oder eine Anschrift stehen. \
+             Vor dem Weitergeben ansehen.",
+            page_list(&unseen)
+        ))
+    }
+
+    /// Die Beschriftung einer Trefferzeile — wie [`AnnotatedRegion::label`],
+    /// aber ein selbst gezogenes Rechteck zeigt den Text darunter statt
+    /// „(ohne Text)“.
+    ///
+    /// **Nur zur Anzeige**: der Text wird nicht in die Region geschrieben.
+    /// Ein Rechteck über einem halben Wort trüge sonst „Muster“ statt
+    /// „Mustermann“ als Suchbegriff in die Nachprüfung, und die meldete jedes
+    /// andere „Muster“ im Dokument als Leck.
+    pub fn row_label(&self, index: usize) -> String {
+        let Some(entry) = self.regions.get(index) else {
+            return String::new();
+        };
+        let label = entry.label();
+        if !matches!(entry.region.source, Source::Manual { .. }) || !label.ends_with("(ohne Text)")
+        {
+            return label;
+        }
+        let under = self.text_of_region(index);
+        if under.is_empty() {
+            return label;
+        }
+        format!(
+            "S.{} {}",
+            entry.region.page.saturating_add(1),
+            shorten(&under, 34)
+        )
+    }
+
+    /// „Diesen Text überall schwärzen“: legt an jeder weiteren Stelle des
+    /// Dokuments, an der der Text dieser Region steht, eine Region an.
+    ///
+    /// ## Wozu
+    ///
+    /// Kein Muster findet den Namen der Kontoinhaberin. Wer ihn auf Seite 1
+    /// von Hand schwärzt, übersieht ihn leicht auf Seite 4 — die größte Lücke
+    /// in der Praxis (Fünf-Perspektiven-Review, Dezember 2026). Technisch ist
+    /// es ein Eintrag der Buchungsliste, den bisher nur kannte, wer CSV
+    /// schreibt; gesucht wird darum genauso ([`redact_pipeline::find_text_everywhere`]).
+    ///
+    /// ## Wie die neuen Regionen aussehen
+    ///
+    /// * **Manuell** (`Source::Manual`, Grund „überall: …“): eine neue Analyse
+    ///   verwirft sie nicht, und die Negativliste kann sie nicht verhindern —
+    ///   beides wie beim gezogenen Rechteck, aus dem sie entstanden sind.
+    /// * **Mit Text**: die Nachprüfung nach dem Export sucht ihn deshalb in
+    ///   der Ausgabe. Steht er dort noch (etwa über einen Zeilenumbruch, den
+    ///   die Suche nicht sieht), meldet sie es.
+    /// * **Dieselbe Schwärzungsart** wie die Ausgangsregion.
+    ///
+    /// Stellen, die schon eine Region zum größten Teil deckt, bekommen keine
+    /// zweite. Alles zusammen ist **ein** Schritt im Verlauf: Strg+Z nimmt es
+    /// auf einmal zurück.
+    ///
+    /// Gibt die Zahl der neuen Regionen zurück. `Err` mit einem Satz für die
+    /// Statuszeile, wenn es keinen Text gibt oder er zu kurz ist; dann ändert
+    /// sich nichts.
+    pub fn redact_everywhere(&mut self, index: usize) -> std::result::Result<usize, String> {
+        let Some(source) = self.regions.get(index) else {
+            return Err("Keine Region ausgewählt".to_string());
+        };
+        if source.is_blocking() {
+            return Err("Eine schützende Zeile wird nicht überall geschwärzt".to_string());
+        }
+        let action = source.action.clone();
+        let text = self.text_of_region(index);
+        if text.is_empty() {
+            return Err(
+                "Unter diesem Rechteck steht kein lesbarer Text — nichts zu suchen".to_string(),
+            );
+        }
+        let found = redact_pipeline::find_text_everywhere(&self.runs, &text)
+            .map_err(|e| e.to_string().replace("Buchungsliste: ", ""))?;
+        let shown = shorten(&text, 40);
+        let reason = format!("überall: {text}");
+        let fresh: Vec<AnnotatedRegion> = found
+            .into_iter()
+            .filter(|hit| {
+                !self.regions.iter().any(|r| {
+                    r.region.page == hit.page
+                        && !r.is_blocking()
+                        && hit.rect.covered_fraction(&r.region.rect) >= 0.8
+                })
+            })
+            .map(|hit| {
+                let region = Region::new(
+                    hit.page,
+                    hit.rect,
+                    hit.text,
+                    Source::Manual {
+                        reason: reason.clone(),
+                    },
+                );
+                AnnotatedRegion::with_action(region, action.clone())
+            })
+            .collect();
+        if fresh.is_empty() {
+            self.status = format!("„{shown}“ steht nirgends sonst ungeschwärzt");
+            return Ok(0);
+        }
+        let mut pages: Vec<usize> = fresh.iter().map(|r| r.region.page + 1).collect();
+        pages.dedup();
+        let count = fresh.len();
+        self.end_edit_sessions();
+        self.history.record(&self.regions);
+        self.regions.extend(fresh);
+        self.status = format!(
+            "„{shown}“ an {count} weiteren Stelle(n) markiert ({}) — rückgängig mit Strg+Z",
+            page_list(&pages)
+        );
+        Ok(count)
     }
 
     /// Löscht die ausgewählte Region. `false`, wenn nichts ausgewählt war.
@@ -3758,6 +3999,108 @@ mod tests {
             )
             .expect("Demo-PDF ladbar");
         state
+    }
+
+    // ------------------------------------------------- Überall schwärzen
+
+    /// Ein Name auf zwei Seiten, einmal davon zweimal in einer Zeile.
+    fn name_on_three_spots() -> AppState {
+        use redact_pdf::testing::{build_pdf, TextItem};
+        let pdf = build_pdf(&[
+            vec![
+                TextItem::new(72.0, 750.0, 10.0, "Kontoinhaberin: Erika Beispiel"),
+                TextItem::new(72.0, 700.0, 10.0, "Betreff ohne Namen"),
+            ],
+            vec![TextItem::new(
+                72.0,
+                600.0,
+                10.0,
+                "an ERIKA BEISPIEL und Erika  Beispiel",
+            )],
+        ]);
+        let mut state = AppState::with_config(iban_only());
+        state
+            .load_bytes(&pdf, Some(PathBuf::from("name.pdf")))
+            .expect("ladbar");
+        state
+    }
+
+    /// Das Rechteck über den Glyphen eines Teilstrings einer Zeile.
+    fn rect_over(state: &AppState, page: usize, needle: &str) -> Rect {
+        let run = state
+            .runs
+            .iter()
+            .find(|r| r.page == page && r.text.contains(needle))
+            .expect("Zeile mit dem Text");
+        let start = run.text.find(needle).unwrap();
+        run.rect_for_byte_range(start, start + needle.len())
+            .unwrap()
+            .expanded(0.5)
+    }
+
+    #[test]
+    fn redact_everywhere_marks_the_name_on_every_page_in_one_undo_step() {
+        let mut state = name_on_three_spots();
+        let rect = rect_over(&state, 0, "Erika Beispiel");
+        let index = state.add_manual_region(0, rect, "Name").unwrap();
+        assert_eq!(state.text_of_region(index), "Erika Beispiel");
+
+        let before = state.regions.len();
+        let added = state.redact_everywhere(index).unwrap();
+        // Seite 1 deckt das gezogene Rechteck schon; dazu zweimal Seite 2,
+        // einmal in Großbuchstaben, einmal mit doppeltem Leerzeichen.
+        assert_eq!(added, 2, "{:#?}", state.regions);
+        assert_eq!(state.regions.len(), before + 2);
+        assert!(state.status.contains("Seite 2"), "{}", state.status);
+        for entry in &state.regions[before..] {
+            assert_eq!(entry.region.page, 1);
+            assert!(entry.enabled);
+            // Manuell, damit eine neue Analyse sie nicht verwirft …
+            assert!(matches!(entry.region.source, Source::Manual { .. }));
+            // … und mit Text, damit die Nachprüfung ihn in der Ausgabe sucht.
+            assert!(entry.region.text.is_some());
+        }
+
+        // Eine neue Analyse behält sie.
+        state.analyze().unwrap();
+        assert_eq!(
+            state.regions.iter().filter(|r| r.region.page == 1).count(),
+            2
+        );
+
+        // Ein zweiter Klick legt nichts doppelt an.
+        let index = state
+            .regions
+            .iter()
+            .position(|r| r.region.page == 0 && matches!(r.region.source, Source::Manual { .. }))
+            .unwrap();
+        assert_eq!(state.redact_everywhere(index).unwrap(), 0);
+
+        // Ein Schritt im Verlauf: einmal Rückgängig vor der Analyse … und die
+        // Analyse selbst ist auch einer.
+        assert!(state.undo());
+        assert!(state.undo());
+        assert_eq!(state.regions.len(), before);
+    }
+
+    #[test]
+    fn redact_everywhere_refuses_text_that_is_too_short() {
+        let mut state = name_on_three_spots();
+        let rect = rect_over(&state, 0, "Er");
+        let index = state.add_manual_region(0, rect, "kurz").unwrap();
+        let before = state.regions.len();
+        assert!(state.redact_everywhere(index).is_err());
+        assert_eq!(state.regions.len(), before);
+    }
+
+    #[test]
+    fn page_list_reads_naturally() {
+        assert_eq!(page_list(&[3]), "Seite 3");
+        assert_eq!(page_list(&[4, 2, 2]), "Seiten 2, 4");
+        assert_eq!(
+            page_list(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+            "Seiten 1, 2, 3, 4, 5, 6, 7, 8, …"
+        );
     }
 
     // ------------------------------------------------------ Verschlüsselung

@@ -13,6 +13,48 @@ ein zusätzliches Risiko.
 
 ---
 
+## In einer Minute
+
+Dieses Dokument ist lang, weil jede Zusage darin gemessen ist. Wer nur
+wissen will, worauf er sich verlassen kann, liest diesen Abschnitt.
+
+**Darauf können Sie sich verlassen**
+
+* **Was geschwärzt wird, ist aus der Datei entfernt** — Text aus dem Inhalt,
+  Pixel aus Bildern, dazu Metadaten, Formularwerte und Lesezeichen. Nicht
+  bloß übermalt. Einzelheiten unter [Was zugesichert wird](docs/zusicherungen.md).
+* **Das Original bleibt unverändert.** Das Ergebnis ist eine neue Datei.
+* **Kein Netz.** Das Programm lädt nichts nach und meldet nichts.
+* **Eine präparierte Datei legt den Rechner nicht lahm**: Speicher,
+  Rechenzeit und Verschachtelung sind begrenzt (siehe „Grenzen für
+  Eingabedateien“ unten). Geschrieben werden nur die verlangten Dateien —
+  Ausgabe, Protokoll, Review —, jeweils über eine Zwischendatei im selben
+  Verzeichnis, nie in `/tmp`.
+* **Was nicht gelesen werden konnte, wird gesagt**: „NICHT GEPRÜFT“ in der
+  Ausgabe und Rückgabewert 3 statt 0.
+
+**Darauf nicht**
+
+* **Gefunden wird nur, was nach einem Muster aussieht** — IBAN,
+  Kontonummer, Telefonnummer und Verwandte. **Namen, Anschriften, Freitext
+  und Text in Bildern werden nie gesucht.** Die Zusammenfassung sagt das bei
+  jedem Lauf.
+* **„0 Schwärzungen“ heißt nicht „nichts Schützenswertes“** (siehe den
+  Abschnitt dazu unten).
+* **Die Nachprüfung prüft eine Liste, nicht die Datei**: sie sucht, was
+  gerade geschwärzt wurde, und sonst nichts.
+
+**Was Sie selbst tun müssen**
+
+1. Jede Seite des **Ergebnisses** ansehen, bevor es das Haus verlässt.
+2. Namen und Anschriften selbst markieren (in der Oberfläche: Rechteck
+   ziehen, dann „… überall schwärzen“).
+3. Die Datei mit `_geschwaerzt` im Namen verschicken — nicht das Original,
+   und nicht das Protokoll (`_audit`) oder die Review-Datei (`_review`): die
+   enthalten Klartext.
+
+---
+
 ## Bedrohungsmodell
 
 **Nicht vertrauenswürdig — das Eingabe-PDF.**
@@ -876,7 +918,7 @@ b3/drei.pdf → b3/drei_geschwaerzt.pdf (7 Schwärzung(en))
 b3/eins.pdf → b3/eins_geschwaerzt.pdf (7 Schwärzung(en))
 b3/zwei.pdf → b3/zwei_geschwaerzt.pdf (7 Schwärzung(en))
 
-3 Datei(en): 3 vollständig geprüft, 0 verarbeitet (aber nicht vollständig geprüft), 0 fehlgeschlagen.
+3 Datei(en): 3 vollständig gelesen, 0 verarbeitet (aber nicht vollständig gelesen), 0 fehlgeschlagen.
 $ echo $?
 0
 ```
@@ -892,7 +934,7 @@ schlägt das mit 1.
 #### Rückgabewert 3 hat **drei** Bedeutungen
 
 Das ist die Stelle, an der ein Skript falsch gebaut wird. Wer den Absatz
-darüber allein liest, hält 3 für „verarbeitet, aber nicht vollständig geprüft“
+darüber allein liest, hält 3 für „verarbeitet, aber nicht vollständig gelesen“
 — und deutet dann einen **Leckfund** als eine bloß unvollständige Prüfung. Der
 `--help`-Text des Binaries nennt alle drei Fälle; hier standen bis zur
 Fix-Runde 5 nur zwei, und der dritte fehlte auch dort, wo er am meisten wehtut:
@@ -903,7 +945,7 @@ blieb.
 $ redact-rs --help | sed -n '/^  3  /,$p'
   3  Der Lauf ist gelungen, das Ergebnis ist es nicht — sieh hin.
      Drei Fälle:
-     • Verarbeitet, aber nicht vollständig geprüft. …
+     • Verarbeitet, aber nicht vollständig gelesen. …
      • --check-leaks hat mindestens einen Begriff in der Datei gefunden.
        Ein Fund ist kein Verarbeitungsfehler (das wäre 1) und kein
        Bedienfehler (das wäre 2): die Suche lief vollständig, die Antwort

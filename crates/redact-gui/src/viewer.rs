@@ -673,9 +673,95 @@ pub fn paint_region(
     }
 }
 
+/// Die Farbe, mit der eine Schwärzung in die Datei geschrieben wird —
+/// dieselbe Quelle wie beim Schreiben ([`redact_core::Action::fill_color`]).
+pub fn result_fill(action: &redact_core::Action) -> Color32 {
+    let (r, g, b) = action.fill_color().unwrap_or((0.0, 0.0, 0.0));
+    let channel = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    Color32::from_rgb(channel(r), channel(g), channel(b))
+}
+
+/// Zeichnet eine Schwärzung so, wie sie in der Ausgabe steht: deckend, in
+/// ihrer Farbe, ein Ersatztext schwarz darauf — für „Ergebnis zeigen“.
+///
+/// `rect` ist die **gepolsterte** Fläche, also die, die wirklich gefüllt
+/// wird ([`padded_rect`]). Die Schrift des Ersatztexts ist genähert: so hoch
+/// wie das Rechteck erlaubt, höchstens so breit wie das Rechteck.
+pub fn paint_result(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    action: &redact_core::Action,
+    selected: bool,
+) {
+    if !rect.is_finite() || rect.width() <= 0.0 || rect.height() <= 0.0 {
+        return;
+    }
+    let fill = result_fill(action);
+    painter.rect_filled(rect, NO_ROUNDING, fill);
+    // Ein Weißfeld auf weißem Papier ist unsichtbar — genau so steht es in
+    // der Datei. Ein Hauch Rand zeigt, wo es liegt, ohne es zu färben.
+    if fill == Color32::WHITE {
+        painter.rect_stroke(rect, NO_ROUNDING, Stroke::new(0.5, Color32::from_gray(225)));
+    }
+    if let Some(text) = action.replacement().filter(|t| !t.trim().is_empty()) {
+        let size = (rect.height() * 0.75).clamp(MIN_FONT_SIZE, 48.0);
+        let font = FontId::proportional(size);
+        let measured = painter
+            .layout_no_wrap(text.to_string(), font, Color32::BLACK)
+            .size()
+            .x;
+        let size = shrink_to_width(size, measured, rect.width());
+        painter.text(
+            rect.left_center() + Vec2::new(1.0, 0.0),
+            Align2::LEFT_CENTER,
+            text,
+            FontId::proportional(size),
+            Color32::BLACK,
+        );
+    }
+    if selected {
+        painter.rect_stroke(
+            rect.expand(SELECTION_HALO_GAP),
+            NO_ROUNDING,
+            Stroke::new(SELECTION_HALO, Color32::from_rgb(60, 130, 246)),
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// „Ergebnis zeigen“ malt dieselben Farben, mit denen geschrieben wird.
+    #[test]
+    fn the_result_preview_uses_the_written_colours() {
+        use redact_core::Action;
+        assert_eq!(result_fill(&Action::Blackout), Color32::BLACK);
+        assert_eq!(result_fill(&Action::Whiteout), Color32::WHITE);
+        assert_eq!(
+            result_fill(&Action::Replace("[IBAN]".into())),
+            Color32::WHITE
+        );
+        egui::__run_test_ui(|ui| {
+            let rect = egui::Rect::from_min_size(Pos2::new(10.0, 10.0), Vec2::new(80.0, 12.0));
+            for action in [
+                Action::Blackout,
+                Action::Whiteout,
+                Action::Replace("[IBAN]".into()),
+                Action::Replace(String::new()),
+            ] {
+                paint_result(ui.painter(), rect, &action, true);
+                paint_result(ui.painter(), rect, &action, false);
+            }
+            // Ein entartetes Rechteck zeichnet nichts und stürzt nicht ab.
+            paint_result(
+                ui.painter(),
+                egui::Rect::from_min_size(Pos2::ZERO, Vec2::new(f32::INFINITY, 1.0)),
+                &Action::Replace("x".into()),
+                false,
+            );
+        });
+    }
 
     /// MediaBox, deren linke untere Ecke *nicht* im Ursprung liegt.
     fn offset_box() -> Rect {
