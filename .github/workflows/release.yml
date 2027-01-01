@@ -222,7 +222,7 @@ jobs:
           echo "Gepinnte Toolchain: $CHANNEL"
 
       - name: Rust-Toolchain installieren
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master @ 2026-07-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master @ 2026-07-16
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
 
@@ -368,7 +368,7 @@ jobs:
           ref: ${{ needs.verify.outputs.sha }}
 
       - name: Rust-Toolchain installieren
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master @ 2026-07-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master @ 2026-07-16
         with:
           toolchain: ${{ needs.verify.outputs.channel }}
 
@@ -475,7 +475,7 @@ jobs:
             libfontconfig1-dev
 
       - name: Rust-Toolchain installieren
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master @ 2026-07-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master @ 2026-07-16
         with:
           toolchain: ${{ needs.verify.outputs.channel }}
           targets: ${{ matrix.target }}
@@ -952,7 +952,7 @@ jobs:
           fi
 
       - name: Release veroeffentlichen
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ needs.verify.outputs.tag }}
           # Die in `verify` festgenagelte Commit-ID, nicht ein Branch-Name:
